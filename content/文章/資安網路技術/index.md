@@ -12,5 +12,5 @@ date: 2026-12-16
 5. [[文章/資安網路技術/OSPF|OSPF]]：Link-State、Router ID、passive-interface、成本、多區域實作
 6. [[文章/資安網路技術/ACL|ACL]]：wildcard mask、Standard／Extended／Named ACL、放置位置
 7. [[文章/資安網路技術/NAT|NAT]]：運作流程、Dynamic NAT、PAT、Static NAT
-8. [[文章/資安網路技術/LAB流程/index|LAB流程]]：LAB 實作流程：未設 VLAN
+8. [[文章/資安網路技術/LAB流程/index|LAB流程]]：LAB 實作流程：未設 VLAN、設定 VLAN
 9. [[文章/資安網路技術/原始筆記/index|原始筆記]]：潤稿前的原始課堂筆記

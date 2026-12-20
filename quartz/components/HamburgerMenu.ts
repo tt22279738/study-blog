@@ -667,6 +667,14 @@ html body .explorer .explorer-content .folder-outer:not(.open) > ul { opacity: 0
 .explorer-content .explorer-ul > li.nav-folder + li.nav-file {
   margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--lightgray);
 }
+/* 指令重點：只換字的顏色，不要螢光筆底色 */
+html body pre [data-highlighted-chars] { background: none !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+html body pre [data-highlighted-chars], html body pre [data-highlighted-chars] span { color: var(--secondary) !important; font-weight: 600; }
+/* 像註解的文字：淡灰色、不加粗 */
+html body pre [data-highlighted-chars][data-chars-id="c"], html body pre [data-highlighted-chars][data-chars-id="c"] span { color: var(--gray) !important; font-weight: 400; opacity: 0.75; }
+/* 程式碼超過 9 行時，行號欄加寬，避免兩位數行號折行 */
+html body pre > code:has(> [data-line]:nth-child(10)) > [data-line]::before { width: 1.6rem !important; }
+
 /* ===== 手機、平板排版 ===== */
 @media (max-width: 800px) {
   /* 右上角工具列：搜尋只留放大鏡，圖示間距縮小，全部擠得進一行 */
