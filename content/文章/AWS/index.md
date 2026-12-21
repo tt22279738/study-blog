@@ -22,6 +22,6 @@ flowchart LR
 6. [[文章/AWS/2026-12-21 部署到 EC2|部署到 EC2]]：EC2 名詞與細節（IP、租賃、規格、硬碟）、IAM 角色、開 EC2 自動架網站、Instance Connect、https 踩坑
 7. [[文章/AWS/2026-12-21 資源監控|資源監控]]：SNS 通知、CPU 與狀態檢查警示、Synthetics 金絲雀
 8. [[文章/AWS/2026-12-21 Log 監控|Log 監控]]：CloudWatch 監控架構、Agent 資安風險、CloudWatch 代理程式、日誌群組、Logs Insights、錯誤數警示
-9. [[文章/AWS/2026-12-21 稽核與事件調查|稽核與事件調查]]：從警報一路查到 CloudTrail，找出誰改了安全群組
+9. [[文章/AWS/2026-12-21 稽核與事件調查|稽核與事件調查]]：從警報一路查到 CloudTrail，找出誰改了安全群組；補充 AWS Config
 10. [[文章/AWS/2026-12-21 課程收尾|課程收尾]]：照相依順序把資源刪乾淨，只留預算
 

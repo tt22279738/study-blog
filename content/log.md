@@ -5,6 +5,7 @@ date: 2026-12-14
 
 ## 2026-12-21
 
+- 第九章「稽核與事件調查」加上「補充：AWS Config」：設定歷史、Config Rules、Remediation，和 CloudTrail 的比較表，以及計費提醒。
 - 第八章「Log 監控」最前面加上老師的白板：CloudWatch 監控架構（Agent → Metric → Alarm（SNS 通知／Event 自動化）＋ Dashboard，事件驅動架構），圖自己重畫；另加「裝 Agent 有沒有資安風險」一段。
 - 漢堡選單改成自動展開目前這篇所在的分類（含子分類），其他分類維持收合。
 - 第六章「部署到 EC2」的開機腳本改成放完整腳本，分 5 段逐行解說（set -euxo pipefail、dnf／systemctl、git clone、sync-photos.sh 與 IAM 角色、docker build／run 參數）。
