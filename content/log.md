@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-21
 
+- AWS「課程總覽」的白板換成連同 Git 的完整版：左半加上本機 add／commit、push、分支與 PR、pull 衝突、測試後部署、Prometheus 圖表；延伸閱讀連到 Git、PR、Prometheus 筆記。
+- AWS 新增「課程總覽」：Tiffany 自己寫的十步流程，每步對應的服務、為什麼要做、章節連結；分類首頁加上入口。
 - 第九章「稽核與事件調查」加上「補充：AWS Config」：設定歷史、Config Rules、Remediation，和 CloudTrail 的比較表，以及計費提醒。
 - 第八章「Log 監控」最前面加上老師的白板：CloudWatch 監控架構（Agent → Metric → Alarm（SNS 通知／Event 自動化）＋ Dashboard，事件驅動架構），圖自己重畫；另加「裝 Agent 有沒有資安風險」一段。
 - 漢堡選單改成自動展開目前這篇所在的分類（含子分類），其他分類維持收合。
