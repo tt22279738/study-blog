@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-21
 
+- VPC 與安全群組加上老師第二張白板「VPC 怎麼跟外面串接」：請求路徑，以及 VPC Flow Logs、NACL、NAT Gateway、VPC Endpoint、VPC Peering、VPC 共享（AWS RAM）的比較表，圖自己重畫（右下角兩個小圖依 Tiffany 要求不放）。依完整照片把 Peering 和共享改成老師標的英文名稱 VPC peering connection、VPC sharing。
+- VPC 與安全群組在第二張白板後補「VPC Peering Connection」：建立步驟、網段不能重疊、不能遞移、Transit Gateway，用點對點專線與靜態路由類比。
 - 新增 AWS 分類（課程 12/17 起，選單排在 DevOps 學習後面）：依「企業新事業部上雲」主控台實作講義和 Tiffany 的實作結果，整理第一到五章成 5 篇：建立專案與預算、邀請團隊成員、Codespaces 與 Docker、S3 儲存貯體、VPC 與安全群組（VPC 架構圖自己用 SVG 畫）。帳號 ID、信箱、資源 ID 不寫，講義截圖不放。首頁學習歷程加上 12/17 起 Amazon AWS。標籤：AWS、雲端、Docker、AWS/S3、AWS/VPC。
 - AWS 加上第六章「部署到 EC2」（IAM 角色、開機腳本、Instance Connect，Brave 自動轉 https 連不上的踩坑），S3 儲存貯體加上白板筆記段落（Bucket 建立時要決定的事、檔案大小、三種加密、儲存類別與成本，兩張白板的圖都自己重畫）。分類首頁路線圖第 6 章標成已完成。標籤：AWS、雲端、AWS/EC2。
 - VPC 與安全群組加上「VPC 觀念」段落：VPC、CIDR 與子網路切法、公有和私有子網路（路由表）、IGW、一個 AZ 還是兩個 AZ（依老師說法，實務一般偏好一個 AZ）、自動指派公有 IP、安全群組和網路 ACL，用網路課的 VLAN、路由、ACL、NAT 類比，並連到資安網路技術的筆記。
