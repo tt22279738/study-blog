@@ -667,6 +667,9 @@ html body .explorer .explorer-content .folder-outer:not(.open) > ul { opacity: 0
 .explorer-content .explorer-ul > li.nav-folder + li.nav-file {
   margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--lightgray);
 }
+/* 流程圖：縮放按鈕移到放大按鈕左邊，兩個不要疊在一起 */
+html body .mermaid-diagram .pele-zoom { right: 52px !important; top: 6px !important; }
+html body .mermaid-diagram pre.mermaid { min-height: 72px; }
 /* 指令重點：只換字的顏色，不要螢光筆底色 */
 html body pre [data-highlighted-chars] { background: none !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
 html body pre [data-highlighted-chars], html body pre [data-highlighted-chars] span { color: var(--secondary) !important; font-weight: 600; }
@@ -1320,6 +1323,9 @@ const explorerShort = {
   "2026-12-21 S3 儲存貯體": [4, "S3"],
   "2026-12-21 VPC 與安全群組": [5, "VPC 與安全群組"],
   "2026-12-21 部署到 EC2": [6, "部署到 EC2"],
+  "2026-12-21 資源監控": [7, "資源監控"],
+  "2026-12-21 Log 監控": [8, "Log 監控"],
+  "2026-12-21 稽核與事件調查": [9, "稽核與事件調查"],
   "2026-12-20 VMware 手寫筆記": [0, "手寫筆記"],
   "2026-12-20 虛擬化與 vSphere 概念": [1, "虛擬化概念"],
   "2026-12-20 Workstation 網路模式": [2, "Workstation 網路"],

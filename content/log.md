@@ -5,6 +5,9 @@ date: 2026-12-14
 
 ## 2026-12-21
 
+- 修正流程圖右上角的放大按鈕和 +／− 縮放按鈕疊在一起的問題：縮放按鈕移到放大按鈕左邊（全站的流程圖一起生效）。
+- AWS 加上第七到九章：資源監控（SNS、CPU 與狀態檢查警示、Synthetics 金絲雀）、Log 監控（CloudWatch 代理程式、日誌群組、Logs Insights、錯誤數警示，含測試資料選錯的踩坑）、稽核與事件調查（金絲雀 → Logs Insights → AWS assistant → CloudTrail，含查詢屬性選錯的踩坑）。依 Tiffany 要求，第一到九章每個步驟都加上「為什麼要做」，第六章補上 IAM Role 的說明（角色和存取金鑰的比較、信任政策與許可政策）。路線圖 7–9 標成已完成。標籤：AWS、雲端、AWS/CloudWatch、AWS/CloudTrail。
+- 部署到 EC2 最前面加上老師的白板「EC2 的名詞」：一般虛擬化和 Instance、Tag、EBS、AMI、Marketplace、ENI、Security Group、Key Pair 對照，並對照 VMware，圖自己重畫。
 - VPC 與安全群組加上老師第二張白板「VPC 怎麼跟外面串接」：請求路徑，以及 VPC Flow Logs、NACL、NAT Gateway、VPC Endpoint、VPC Peering、VPC 共享（AWS RAM）的比較表，圖自己重畫（右下角兩個小圖依 Tiffany 要求不放）。依完整照片把 Peering 和共享改成老師標的英文名稱 VPC peering connection、VPC sharing。
 - VPC 與安全群組在第二張白板後補「VPC Peering Connection」：建立步驟、網段不能重疊、不能遞移、Transit Gateway，用點對點專線與靜態路由類比。
 - 新增 AWS 分類（課程 12/17 起，選單排在 DevOps 學習後面）：依「企業新事業部上雲」主控台實作講義和 Tiffany 的實作結果，整理第一到五章成 5 篇：建立專案與預算、邀請團隊成員、Codespaces 與 Docker、S3 儲存貯體、VPC 與安全群組（VPC 架構圖自己用 SVG 畫）。帳號 ID、信箱、資源 ID 不寫，講義截圖不放。首頁學習歷程加上 12/17 起 Amazon AWS。標籤：AWS、雲端、Docker、AWS/S3、AWS/VPC。
