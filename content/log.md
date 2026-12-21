@@ -5,6 +5,7 @@ date: 2026-12-14
 
 ## 2026-12-21
 
+- 漢堡選單改成自動展開目前這篇所在的分類（含子分類），其他分類維持收合。
 - 第六章「部署到 EC2」的開機腳本改成放完整腳本，分 5 段逐行解說（set -euxo pipefail、dnf／systemctl、git clone、sync-photos.sh 與 IAM 角色、docker build／run 參數）。
 - AWS 加上第十章「課程收尾」：刪除順序與每一步為什麼要做，路線圖十章全部完成。第六章「部署到 EC2」加上老師的完整 EC2 白板（外部／內部 IP 與 DMZ、Key Pair、AMI 來源與 User Data、Metadata、租賃方式、規格、EBS 與 Instance Store、Tag 的權限與帳務），圖自己重畫，左下角潦草的部分不放。
 - 修正流程圖右上角的放大按鈕和 +／− 縮放按鈕疊在一起的問題：縮放按鈕移到放大按鈕左邊（全站的流程圖一起生效）。

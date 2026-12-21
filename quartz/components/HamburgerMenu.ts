@@ -1407,13 +1407,20 @@ function hackmdUnderline() {
   })
 }
 function explorerTidy() {
-  // 漢堡目錄預設全部收合（只留最上層「文章」展開），點了才打開；每次換頁重新收合
+  // 漢堡目錄預設全部收合，只展開「文章」和目前這篇所在的分類；點了才打開；每次換頁重新收合
+  const herePath = decodeURI(location.pathname).replace(/\\/$/, "").toLowerCase() + "/"
   document.querySelectorAll(".explorer-content .folder-outer").forEach((outer) => {
     if (outer.dataset.hamInit) return
     outer.dataset.hamInit = "1"
     const box = outer.previousElementSibling
-    const top = box && box.getAttribute("data-path") === "文章"
-    if (top) return
+    const dp = box ? box.getAttribute("data-path") || "" : ""
+    const slug = "/" + dp.toLowerCase().replace(/ /g, "-") + "/"
+    if (dp === "文章" || (dp && herePath.includes(slug))) {
+      outer.classList.add("open")
+      box?.parentElement?.classList.remove("is-collapsed")
+      box?.querySelector(".folder-icon")?.classList.remove("is-collapsed")
+      return
+    }
     outer.classList.remove("open")
     if (box) {
       box.parentElement?.classList.add("is-collapsed")
