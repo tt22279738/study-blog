@@ -3,9 +3,16 @@ title: 整理紀錄
 date: 2026-12-14
 ---
 
+## 2026-12-21
+
+- 新增 AWS 分類（課程 12/17 起，選單排在 DevOps 學習後面）：依「企業新事業部上雲」主控台實作講義和 Tiffany 的實作結果，整理第一到五章成 5 篇：建立專案與預算、邀請團隊成員、Codespaces 與 Docker、S3 儲存貯體、VPC 與安全群組（VPC 架構圖自己用 SVG 畫）。帳號 ID、信箱、資源 ID 不寫，講義截圖不放。首頁學習歷程加上 12/17 起 Amazon AWS。標籤：AWS、雲端、Docker、AWS/S3、AWS/VPC。
+- AWS 加上第六章「部署到 EC2」（IAM 角色、開機腳本、Instance Connect，Brave 自動轉 https 連不上的踩坑），S3 儲存貯體加上白板筆記段落（Bucket 建立時要決定的事、檔案大小、三種加密、儲存類別與成本，兩張白板的圖都自己重畫）。分類首頁路線圖第 6 章標成已完成。標籤：AWS、雲端、AWS/EC2。
+- VPC 與安全群組加上「VPC 觀念」段落：VPC、CIDR 與子網路切法、公有和私有子網路（路由表）、IGW、一個 AZ 還是兩個 AZ（依老師說法，實務一般偏好一個 AZ）、自動指派公有 IP、安全群組和網路 ACL，用網路課的 VLAN、路由、ACL、NAT 類比，並連到資安網路技術的筆記。
+- VPC 觀念最前面加上老師的白板筆記「VPC 網路設定的核心名詞」：大樓比喻（VPC、Subnet、IGW、SG、EC2）、Route Table 與 NACL、從網際網路到 EC2 的流量路徑，圖自己重畫。
+
 ## 2026-12-20
 
-- 新增 VMware 分類（課程日期 10/12–16，選單排在網路封包分析實務後面、Linux 前面）：依 7 份講義整理成 9 篇筆記，虛擬化概念、Workstation 網路模式、雙層虛擬化、實驗環境 AD 與 DNS、ESXi 與 vCenter、標準交換器、儲存與 iSCSI、vMotion、ESXi 7 與 vCSA 部署。實驗架構圖自己用 SVG 畫，講義截圖與投影片不放，密碼與講師資訊不寫。首頁學習歷程加上 11/16 VMware。標籤：VMware、虛擬化。
+- 新增 VMware 分類（課程日期 10/12–16，選單排在網路封包分析實務後面、Linux 前面）：依 7 份講義整理成 9 篇筆記，虛擬化概念、Workstation 網路模式、雙層虛擬化、實驗環境 AD 與 DNS、ESXi 與 vCenter、標準交換器、儲存與 iSCSI、vMotion、ESXi 7 與 vCSA 部署。實驗架構圖自己用 SVG 畫，講義截圖與投影片不放，密碼與講師資訊不寫。首頁學習歷程加上 10/12–16 VMware。標籤：VMware、虛擬化。
 - VMware 加上「VMware 手寫筆記」：依 Tiffany 的 5 頁手寫筆記重製成文字、表格和自己畫的圖（雙層虛擬化資料中心、Workstation 虛擬網路、DNS 正反向區域）。
 - LAB流程第二篇「設定 VLAN」：拓樸用自己畫的 SVG（VLAN 分色），整理成 VLAN 規劃、第一階段同 VLAN 互通、加入 VLAN 14、第二階段 Inter-VLAN routing；講義投影片截圖不放，改寫成文字與表格。標籤：資安網路技術、LAB。指令的重點（<>、IP 與遮罩、add 等）改成綠色字標出（全站程式碼標記都改成換字色，不用底色）。
 - 程式碼區塊超過 9 行時行號欄加寬，修正兩位數行號折行的問題（全站）。
