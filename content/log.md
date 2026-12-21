@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-21
 
+- 第六章「部署到 EC2」的開機腳本改成放完整腳本，分 5 段逐行解說（set -euxo pipefail、dnf／systemctl、git clone、sync-photos.sh 與 IAM 角色、docker build／run 參數）。
+- AWS 加上第十章「課程收尾」：刪除順序與每一步為什麼要做，路線圖十章全部完成。第六章「部署到 EC2」加上老師的完整 EC2 白板（外部／內部 IP 與 DMZ、Key Pair、AMI 來源與 User Data、Metadata、租賃方式、規格、EBS 與 Instance Store、Tag 的權限與帳務），圖自己重畫，左下角潦草的部分不放。
 - 修正流程圖右上角的放大按鈕和 +／− 縮放按鈕疊在一起的問題：縮放按鈕移到放大按鈕左邊（全站的流程圖一起生效）。
 - AWS 加上第七到九章：資源監控（SNS、CPU 與狀態檢查警示、Synthetics 金絲雀）、Log 監控（CloudWatch 代理程式、日誌群組、Logs Insights、錯誤數警示，含測試資料選錯的踩坑）、稽核與事件調查（金絲雀 → Logs Insights → AWS assistant → CloudTrail，含查詢屬性選錯的踩坑）。依 Tiffany 要求，第一到九章每個步驟都加上「為什麼要做」，第六章補上 IAM Role 的說明（角色和存取金鑰的比較、信任政策與許可政策）。路線圖 7–9 標成已完成。標籤：AWS、雲端、AWS/CloudWatch、AWS/CloudTrail。
 - 部署到 EC2 最前面加上老師的白板「EC2 的名詞」：一般虛擬化和 Instance、Tag、EBS、AMI、Marketplace、ENI、Security Group、Key Pair 對照，並對照 VMware，圖自己重畫。

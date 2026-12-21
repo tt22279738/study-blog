@@ -9,7 +9,7 @@ Amazon AWS 的實作筆記。用新版 AWS 專案帳號，替一個「新事業�
 flowchart LR
   A["1 建立專案"] --> B["2 邀請成員"] --> C["3 教材同步"] --> D["4 S3"] --> E["5 VPC"] --> F["6 EC2"] --> G["7 資源監控"] --> H["8 Log 監控"] --> I["9 稽核調查"] --> J["10 收尾"]
   classDef done fill:#3fb95022,stroke:#3fb950
-  class A,B,C,D,E,F,G,H,I done
+  class A,B,C,D,E,F,G,H,I,J done
 ```
 
 ## 主控台實作：企業新事業部上雲
@@ -19,9 +19,9 @@ flowchart LR
 3. [[文章/AWS/2026-12-21 Codespaces 與 Docker|Codespaces 與 Docker]]：從 GitHub 開雲端開發環境，把網站包成容器
 4. [[文章/AWS/2026-12-21 S3 儲存貯體|S3 儲存貯體]]：Bucket 與 Object、三種加密、儲存類別，建儲存貯體、上傳照片、確認外面看不到
 5. [[文章/AWS/2026-12-21 VPC 與安全群組|VPC 與安全群組]]：VPC、CIDR、子網路、路由表、AZ、安全群組觀念，自建 VPC 與安全群組
-6. [[文章/AWS/2026-12-21 部署到 EC2|部署到 EC2]]：EC2 名詞對照、IAM 角色、開 EC2 自動架網站、Instance Connect、https 踩坑
+6. [[文章/AWS/2026-12-21 部署到 EC2|部署到 EC2]]：EC2 名詞與細節（IP、租賃、規格、硬碟）、IAM 角色、開 EC2 自動架網站、Instance Connect、https 踩坑
 7. [[文章/AWS/2026-12-21 資源監控|資源監控]]：SNS 通知、CPU 與狀態檢查警示、Synthetics 金絲雀
 8. [[文章/AWS/2026-12-21 Log 監控|Log 監控]]：CloudWatch 代理程式、日誌群組、Logs Insights、錯誤數警示
 9. [[文章/AWS/2026-12-21 稽核與事件調查|稽核與事件調查]]：從警報一路查到 CloudTrail，找出誰改了安全群組
+10. [[文章/AWS/2026-12-21 課程收尾|課程收尾]]：照相依順序把資源刪乾淨，只留預算
 
-第十章（收尾）還沒做，做完再補上。
