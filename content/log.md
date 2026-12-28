@@ -5,6 +5,7 @@ date: 2026-12-14
 
 ## 2026-12-28
 
+- 「資料庫」分類加上 [[2026-12-28 PostgreSQL 課程總覽|PostgreSQL 課程總覽]]：老師的 8 步總覽白板，圖自己重畫，照片不放。每一步連到對應的筆記，另外說明 .dockerignore、`-v` 的兩種意思、RDS 的 IAM Auth 和 Point In Time。標籤：DevOps、資料庫、AWS。
 - 「資料庫」分類加上 [[2026-12-28 PostgreSQL 找出最拖累的查詢|PostgreSQL 找出最拖累的查詢]]（單元 6-2），標籤：DevOps、資料庫。數字用 Tiffany 實際量到的，每個指令都加說明。Codespace 網址不寫。分類頁進度表更新到單元六完成。
 - 依 Tiffany 要求，「資料庫」七篇 PostgreSQL 筆記在指令下面加上白話說明（BEGIN／COMMIT／ROLLBACK、ANALYZE 和 EXPLAIN ANALYZE 的差別、GRANT、pg_dump、pg_restore、pgbench、psql 參數等），原本的內容沒有改。
 - 「資料庫」分類加上 [[2026-12-28 PostgreSQL 找出誰擋住誰|PostgreSQL 找出誰擋住誰]]（單元 6-1），標籤：DevOps、資料庫。結果用 Tiffany 實際查到的，連線編號前後不同是因為做了兩次，有寫明。取消查詢和中斷連線的比較、交易閒置逾時是講義以外的補充。Codespace 網址不寫。分類頁進度表更新到 6-1。
