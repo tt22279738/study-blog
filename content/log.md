@@ -3,6 +3,10 @@ title: 整理紀錄
 date: 2026-12-14
 ---
 
+## 2026-12-28
+
+- DevOps 學習新增子分類「資安檢查」和 [[2026-12-28 Trivy 上線前資安檢查|Trivy 上線前資安檢查]]（依講義和 Tiffany 的實作結果整理），標籤：DevOps、資安、Docker。DevOps 分類首頁、選單、學習歷程加上入口。
+
 ## 2026-12-21
 
 - AWS「課程總覽」的白板換成連同 Git 的完整版：左半加上本機 add／commit、push、分支與 PR、pull 衝突、測試後部署、Prometheus 圖表；延伸閱讀連到 Git、PR、Prometheus 筆記。
