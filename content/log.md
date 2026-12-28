@@ -5,6 +5,7 @@ date: 2026-12-14
 
 ## 2026-12-28
 
+- 「資料庫」分類加上 [[2026-12-28 PostgreSQL 備份與還原|PostgreSQL 備份與還原]]（單元 5-1）和 [[2026-12-28 PostgreSQL 換一座資料庫還原|PostgreSQL 換一座資料庫還原]]（單元 5-2），標籤：DevOps、資料庫。筆數用 Tiffany 實際查到的，ANALYZE 前後的速度是講義的數字。密碼和 Codespace 網址不寫。分類頁進度表更新到單元五完成。
 - 「資料庫」分類加上 [[2026-12-28 PostgreSQL 索引的代價|PostgreSQL 索引的代價]]（單元 4-2），標籤：DevOps、資料庫。數字用 Tiffany 實際量到的，CONCURRENTLY 那一步沒有截圖，寫明以講義為準。分類頁進度表更新到單元四完成。
 - 「資料庫」分類加上 [[2026-12-28 PostgreSQL 應用程式帳號與權限|PostgreSQL 應用程式帳號與權限]]（單元 3-2）和 [[2026-12-28 PostgreSQL 用索引加快查詢|PostgreSQL 用索引加快查詢]]（單元 4-1），標籤：DevOps、資料庫、資安。數字用 Tiffany 實際量到的，沒有截圖的步驟寫明是照講義。密碼和 Codespace 網址不寫。分類頁進度表更新到 4-1。
 - 「PostgreSQL 架設、連線與資料保存」加上老師的兩張白板（搭建與 volume、客戶端與伺服器端、SQL CRUD 與交易），圖自己重畫，照片不放。
