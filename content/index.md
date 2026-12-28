@@ -17,3 +17,4 @@ date: 2026-12-14
 - **12/14–18** DevOps｜架部落格、Git、branch 與 PR、CI/CD、Docker、compose、Prometheus 監控：[[2026-12-18 DevOps 課程總覽|課程總覽]]、[[文章/DevOps 學習/blog架設觀念/index|部落格與 Git]]、[[文章/DevOps 學習/docker/index|Docker]]、[[文章/DevOps 學習/監控與告警/index|監控與告警]]
 - **12/17 起** Amazon AWS｜新版專案帳號、Codespaces 與 Docker、S3、VPC 與安全群組、EC2、CloudWatch 監控、CloudTrail、CloudFormation：[[文章/AWS/index|AWS]]
 - **12/28** 資安檢查｜Trivy 掃描映像檔、專案資料夾、Dockerfile：[[2026-12-28 Trivy 上線前資安檢查|Trivy 上線前資安檢查]]
+- **12/28** 多人協作｜用看板和 AI agent 分工，把網站放上 EC2：[[2026-12-28 多人協作紀錄|多人協作紀錄]]
