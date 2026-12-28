@@ -3,6 +3,10 @@ title: 整理紀錄
 date: 2026-12-14
 ---
 
+## 2026-12-28
+
+- DevOps 學習新增子分類「資安檢查」和 [[2026-12-28 Trivy 上線前資安檢查|Trivy 上線前資安檢查]]（依講義和 Tiffany 的實作結果整理），標籤：DevOps、資安、Docker。DevOps 分類首頁、選單、學習歷程加上入口。
+
 ## 2026-12-24
 
 - AWS 加上 CloudFormation 兩篇（依講義單元一、二和 Tiffany 的實作結果整理）：[[文章/AWS/2026-12-24 CloudFormation 第一次部署|第一次部署]]、[[文章/AWS/2026-12-24 CloudFormation 變更集與漂移偵測|變更集與漂移偵測]]，標籤：AWS、雲端、AWS/CloudFormation。截圖只裁出資源圖和漂移結果，帳號 ID 沒有放。分類首頁、選單、學習歷程加上入口。
