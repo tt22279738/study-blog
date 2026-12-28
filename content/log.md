@@ -5,6 +5,7 @@ date: 2026-12-14
 
 ## 2026-12-28
 
+- 「資料庫」分類加上 [[2026-12-28 PostgreSQL 找出最拖累的查詢|PostgreSQL 找出最拖累的查詢]]（單元 6-2），標籤：DevOps、資料庫。數字用 Tiffany 實際量到的，每個指令都加說明。Codespace 網址不寫。分類頁進度表更新到單元六完成。
 - 依 Tiffany 要求，「資料庫」七篇 PostgreSQL 筆記在指令下面加上白話說明（BEGIN／COMMIT／ROLLBACK、ANALYZE 和 EXPLAIN ANALYZE 的差別、GRANT、pg_dump、pg_restore、pgbench、psql 參數等），原本的內容沒有改。
 - 「資料庫」分類加上 [[2026-12-28 PostgreSQL 找出誰擋住誰|PostgreSQL 找出誰擋住誰]]（單元 6-1），標籤：DevOps、資料庫。結果用 Tiffany 實際查到的，連線編號前後不同是因為做了兩次，有寫明。取消查詢和中斷連線的比較、交易閒置逾時是講義以外的補充。Codespace 網址不寫。分類頁進度表更新到 6-1。
 - 「資料庫」分類加上 [[2026-12-28 PostgreSQL 備份與還原|PostgreSQL 備份與還原]]（單元 5-1）和 [[2026-12-28 PostgreSQL 換一座資料庫還原|PostgreSQL 換一座資料庫還原]]（單元 5-2），標籤：DevOps、資料庫。筆數用 Tiffany 實際查到的，ANALYZE 前後的速度是講義的數字。密碼和 Codespace 網址不寫。分類頁進度表更新到單元五完成。
