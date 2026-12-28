@@ -29,6 +29,65 @@ flowchart LR
 | .env | 放密碼，不寫進設定檔，也不 commit |
 | cxcxc-pgadmin | 用瀏覽器看資料表、下 SQL |
 
+## 課堂白板：三個步驟
+
+老師把這門課的開頭拆成三步：**① 搭建 → ② 連線 → ③ SQL 語法**，剛好對應下面的 1-1、2-1、3-1。圖是我照白板重畫的。
+
+### ① 搭建：資料要放在容器外面
+
+```mermaid
+flowchart LR
+  subgraph BAD["沒有 volume"]
+    C1["容器<br/>程式＋資料"] -- "容器刪掉" --> X1["資料一起消失"]
+  end
+  subgraph GOOD["有 volume"]
+    C2["舊容器<br/>已刪掉"] -.-> V[("volume<br/>硬碟上的資料")]
+    C3["新容器"] -- "掛上同一個 volume" --> V
+  end
+```
+
+容器本來就是可以隨時丟掉重建的，所以要留的資料不能放在裡面。把資料移到 volume，換一個新容器掛上去就能接著用。
+
+### ② 連線：客戶端和伺服器端
+
+```mermaid
+flowchart LR
+  P["客戶端<br/>pgAdmin"] -- "5432 port" --> S
+  P -. "depends_on<br/>等它好了才啟動" .-> S
+  subgraph S["伺服器端：PostgreSQL"]
+    subgraph D1["資料庫 reviews"]
+      T1["資料表"]
+      T2["資料表"]
+    end
+    subgraph D2["另一個資料庫"]
+      T3["資料表"]
+    end
+  end
+```
+
+- **pgAdmin 只是客戶端**，資料不在它那裡。換成別的工具或應用程式，連的都是同一座伺服器。
+- 一座 PostgreSQL 伺服器裡可以有**很多個資料庫**，每個資料庫裡有很多張表，表和表之間可以互相關聯。
+- 白板上把 Database 和 schema 寫在一起。在 PostgreSQL 裡其實多一層：**伺服器 → 資料庫 → schema → 資料表**，schema 像資料庫裡的資料夾，沒指定就放在 `public`。
+
+### ③ SQL 語法：CRUD
+
+| 白板順序 | 要做的事 | 語法 | CRUD |
+| --- | --- | --- | --- |
+| 1 | 建表 | `CREATE TABLE` | 先有表才能放資料 |
+| 2 | 插入資料 | `INSERT` | **C**reate |
+| 3 | 查詢資料 | `SELECT` | **R**ead |
+| 4 | 更新資料 | `UPDATE` | **U**pdate |
+| 5 | 刪除資料 | `DELETE` | **D**elete |
+
+刪除前先用 `BEGIN` 開始，再決定要不要真的刪：
+
+```mermaid
+flowchart LR
+  B["BEGIN"] --> D["DELETE"] --> Q{"結果對嗎？"}
+  Q -- "確認" --> C["COMMIT<br/>真的生效"]
+  Q -- "取消" --> R["ROLLBACK<br/>回到原本"]
+```
+
 ## 1-1 把資料庫開起來
 
 ### 密碼放 .env
@@ -242,7 +301,7 @@ docker compose exec cxcxc-db psql -U postgres -d reviews -c "SELECT count(*) FRO
 - 動手前先確認連到哪座資料庫、用哪個帳號。
 - `UPDATE` 和 `DELETE` 先想 `WHERE`；危險操作先 `BEGIN`。
 
-下一個單元是 3-2：現在用的是管理帳號 `postgres`，什麼都能做，接下來要給應用程式一個只能查詢、新增、修改的專用帳號。
+下一篇是 [[2026-12-28 PostgreSQL 應用程式帳號與權限|應用程式帳號與權限]]：現在用的是管理帳號 `postgres`，什麼都能做，接下來要給應用程式一個只能查詢、新增、修改的專用帳號。
 
 ## 延伸閱讀
 

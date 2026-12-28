@@ -18,4 +18,4 @@ date: 2026-12-14
 - **12/17 起** Amazon AWS｜新版專案帳號、Codespaces 與 Docker、S3、VPC 與安全群組、EC2、CloudWatch 監控、CloudTrail、CloudFormation：[[文章/AWS/index|AWS]]
 - **12/28** 資安檢查｜Trivy 掃描映像檔、專案資料夾、Dockerfile：[[2026-12-28 Trivy 上線前資安檢查|Trivy 上線前資安檢查]]
 - **12/28** 多人協作｜用看板和 AI agent 分工，把網站放上 EC2：[[2026-12-28 多人協作紀錄|多人協作紀錄]]
-- **12/28 起** 資料庫｜PostgreSQL 架設、連線、資料保存：[[文章/DevOps 學習/資料庫/index|資料庫]]
+- **12/28 起** 資料庫｜PostgreSQL 架設、連線、資料保存、帳號權限、索引：[[文章/DevOps 學習/資料庫/index|資料庫]]
