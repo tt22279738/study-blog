@@ -3,6 +3,10 @@ title: 整理紀錄
 date: 2026-12-14
 ---
 
+## 2026-12-24
+
+- AWS 加上 CloudFormation 兩篇（依講義單元一、二和 Tiffany 的實作結果整理）：[[文章/AWS/2026-12-24 CloudFormation 第一次部署|第一次部署]]、[[文章/AWS/2026-12-24 CloudFormation 變更集與漂移偵測|變更集與漂移偵測]]，標籤：AWS、雲端、AWS/CloudFormation。截圖只裁出資源圖和漂移結果，帳號 ID 沒有放。分類首頁、選單、學習歷程加上入口。
+
 ## 2026-12-21
 
 - AWS「課程總覽」的白板換成連同 Git 的完整版：左半加上本機 add／commit、push、分支與 PR、pull 衝突、測試後部署、Prometheus 圖表；延伸閱讀連到 Git、PR、Prometheus 筆記。
