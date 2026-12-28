@@ -41,6 +41,15 @@ docker compose exec cxcxc-db pg_dumpall -U postgres --globals-only \
 grep ROLE backup/globals.sql | cut -c1-60
 ```
 
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `pg_dumpall` | 匯出**整座伺服器**的東西，`pg_dump` 只匯出一個資料庫 |
+| `--globals-only` | 只要帳號這類全伺服器共用的，不要資料 |
+| `grep ROLE 檔案` | 只顯示有 `ROLE` 這個字的行 |
+| 中間的直線（pipe） | 把左邊的結果交給右邊的指令處理 |
+
 我的結果裡 `cxcxc_app` 和 `postgres` 兩個帳號都在。
 
 `cut -c1-60` 是每行只顯示前 60 個字，這樣後面的密碼雜湊就不會印在畫面上。
@@ -89,6 +98,8 @@ docker compose exec cxcxc-db-restore psql -U postgres -c "\l" | cut -c1-50
 docker compose exec cxcxc-db-restore psql -U postgres -q -f /backup/globals.sql
 ```
 
+`globals.sql` 裡面就是建立帳號的 SQL（`CREATE ROLE`、`ALTER ROLE`），用 `psql -f` 照著執行一遍，帳號就建回來了。`-q` 是少顯示一些訊息。
+
 會看到一個錯誤，這是**正常的**：
 
 ```
@@ -104,6 +115,8 @@ docker compose exec cxcxc-db-restore pg_restore -U postgres -C -d postgres \
   /backup/reviews.dump
 docker compose exec cxcxc-db-restore psql -U postgres -d reviews -c "ANALYZE reviews;"
 ```
+
+`pg_restore` 把資料放回來，`ANALYZE` 讓資料庫重新統計這張表，之後查詢才會選對方法，[[2026-12-28 PostgreSQL 備份與還原|上一篇]]有說明。
 
 和上一篇的指令差在 `-C -d postgres`：
 
@@ -122,6 +135,15 @@ docker compose exec -e PGPASSWORD=應用程式帳號的密碼 cxcxc-db \
   psql -h cxcxc-db-restore -U cxcxc_app -d reviews \
   -c "SELECT current_user, count(*) FROM reviews;"
 ```
+
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `-e PGPASSWORD=...` | 把密碼放進環境變數，`psql` 會自己去讀，不用手動輸入 |
+| `-h cxcxc-db-restore` | 要連到哪一台主機 |
+| `-U cxcxc_app` | 用應用程式帳號登入 |
+| `current_user` | 顯示現在是哪個帳號，確認沒有用錯 |
 
 這是從原本的容器走網路連到新資料庫（`-h cxcxc-db-restore`），和應用程式連線的方式一樣。我的結果：
 
@@ -143,6 +165,8 @@ docker compose exec -e PGPASSWORD=應用程式帳號的密碼 cxcxc-db \
 ```bash
 docker compose rm -sfv cxcxc-db-restore
 ```
+
+`rm` 是刪除容器：`-s` 先停止、`-f` 不再詢問、`-v` 連它用的匿名資料卷一起刪。原本資料庫的 `db-data` 是具名資料卷，不會被刪到。
 
 看到 `Removed` 之後，再把 `compose.yaml` 裡 `cxcxc-db-restore` 那一整段刪掉。
 

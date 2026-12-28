@@ -28,6 +28,15 @@ SELECT pg_size_pretty(pg_table_size('reviews')) AS table_size,
        pg_size_pretty(pg_indexes_size('reviews')) AS index_size;
 ```
 
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `pg_table_size()` | 這張表的資料占多少空間 |
+| `pg_indexes_size()` | 這張表所有索引加起來占多少空間 |
+| `pg_size_pretty()` | 把一長串位元組換成看得懂的 MB、GB |
+| `AS table_size` | 替結果的欄位取名字 |
+
 我的結果是資料 **189 MB**、索引 **52 MB**。這時只有兩個索引：主鍵，和上一篇加的 `reviews_course_created_idx`。
 
 ## 2. 多加四個索引，看寫入慢多少
@@ -40,6 +49,8 @@ SELECT pg_size_pretty(pg_table_size('reviews')) AS table_size,
 docker compose exec cxcxc-db pgbench -n -U postgres -c 10 -j 2 -T 10 \
   -f /bench/insert.sql reviews
 ```
+
+`pgbench` 是壓力測試工具。這次重複執行的是 `insert.sql`，所以量的是**寫入**速度，上一篇量的是查詢。參數意思在 [[2026-12-28 PostgreSQL 用索引加快查詢|上一篇]]。
 
 再加四個索引，用同一個指令再量一次：
 
@@ -63,6 +74,8 @@ CREATE INDEX reviews_created_idx ON reviews (created_at);
 ```sql
 DELETE FROM reviews WHERE reviewer = 'student-bench';
 ```
+
+`DELETE FROM ... WHERE` 是**刪掉符合條件的資料**，這裡只刪壓測寫進去的，其他評論不會動到。
 
 結果是 `DELETE 80966`，剛好等於兩次壓測的 42,066 + 38,900。
 
@@ -109,6 +122,8 @@ sequenceDiagram
 DROP INDEX reviews_content_idx;
 ```
 
+`DROP INDEX` 是**刪掉索引**，表裡的資料不受影響，只是查詢可能變慢。
+
 **再執行一次**（和上面分開）：
 
 ```sql
@@ -139,6 +154,8 @@ FROM pg_stat_user_indexes
 WHERE relname = 'reviews'
 ORDER BY idx_scan;
 ```
+
+`pg_stat_user_indexes` 是資料庫**自己記錄的索引使用統計**，像一張表一樣可以查。`WHERE relname = 'reviews'` 是只看 `reviews` 這張表的索引，`ORDER BY idx_scan` 是從最少用的開始排。
 
 `idx_scan` 是這個索引被用過幾次。我的結果：
 

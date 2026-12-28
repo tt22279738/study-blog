@@ -32,6 +32,8 @@ docker compose exec cxcxc-db pg_dump -U postgres -Fc \
 ls -lh backup
 ```
 
+`pg_dump` 是**把一個資料庫匯出成檔案**，也就是備份。`ls -lh backup` 是列出 `backup` 資料夾裡的檔案和大小，確認真的有存到。
+
 | 參數 | 意思 |
 | --- | --- |
 | `-Fc` | 用自訂格式（custom），有壓縮，之後用 `pg_restore` 還原 |
@@ -49,6 +51,8 @@ ls -lh backup
 ```bash
 docker compose exec cxcxc-db pg_restore --list /backup/reviews.dump
 ```
+
+`pg_restore` 是**把 `pg_dump` 做的備份放回資料庫**。加上 `--list` 就只看目錄，不動資料庫。
 
 這個指令只列出內容，不會真的還原。看清單裡有沒有這幾種：
 
@@ -79,6 +83,8 @@ SELECT count(*) FROM reviews;
 DROP TABLE reviews;
 ```
 
+`DROP TABLE` 是**刪掉整張表**，資料、結構、索引都會一起不見。沒有先 `BEGIN` 的話，執行完就不能 `ROLLBACK`。
+
 再查一次筆數，整張表已經不見了：
 
 ```
@@ -95,6 +101,8 @@ SQL state: 42P01
 docker compose exec cxcxc-db pg_restore -U postgres -d reviews /backup/reviews.dump
 ```
 
+這次沒有 `--list`，所以是真的還原。`-d reviews` 是還原到哪個資料庫。
+
 **沒有出現任何訊息就是成功。**表、資料、索引、權限會一次放回來。
 
 接著一定要再跑這一行：
@@ -102,6 +110,15 @@ docker compose exec cxcxc-db pg_restore -U postgres -d reviews /backup/reviews.d
 ```bash
 docker compose exec cxcxc-db psql -U postgres -d reviews -c "ANALYZE reviews;"
 ```
+
+`ANALYZE` 是**叫資料庫重新認識這張表**：抽樣看一下有幾筆、每個欄位大概有哪些值，記成統計資料。它不會改到任何一筆評論。
+
+名字很像，但和 `EXPLAIN ANALYZE` 是兩件事：
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `ANALYZE 表` | 更新統計資料 |
+| `EXPLAIN ANALYZE 查詢` | 執行查詢，看每一步花多久 |
 
 **為什麼要做：**資料庫會參考統計資料，例如「這張表大概有幾筆、每門課各占多少」，來決定要不要用索引。還原只放回資料和索引，沒有放回統計資料，`ANALYZE` 就是重新統計一次。
 

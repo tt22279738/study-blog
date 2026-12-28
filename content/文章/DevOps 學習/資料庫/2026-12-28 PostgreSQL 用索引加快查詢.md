@@ -35,6 +35,8 @@ flowchart LR
 docker compose exec cxcxc-db psql -U postgres -d reviews -f /seed/seed_reviews.sql
 ```
 
+`psql -f 檔案` 是**執行整個 SQL 檔**，不用一句一句貼。這個檔案會一次寫入 100 萬筆假評論。
+
 ## 2. 看資料庫怎麼找資料
 
 **為什麼要做：**不看就加索引，可能加錯欄位。
@@ -48,6 +50,17 @@ WHERE course = 'aws-saa' AND status = '公開'
 ORDER BY created_at DESC
 LIMIT 20;
 ```
+
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `EXPLAIN` | 只列出資料庫**打算怎麼找**，不會真的執行 |
+| `EXPLAIN ANALYZE` | **真的執行一次**，再列出每一步實際花的時間 |
+| `ORDER BY created_at DESC` | 照時間排序，`DESC` 是從新到舊 |
+| `LIMIT 20` | 只拿前 20 筆 |
+
+因為 `EXPLAIN ANALYZE` 會真的執行，放在 `UPDATE` 或 `DELETE` 前面就會**真的改到資料**，要小心。
 
 我的結果（節錄）：
 
@@ -76,6 +89,8 @@ docker compose exec cxcxc-db pgbench -n -U postgres -c 10 -j 2 -T 10 \
   -f /bench/latest20.sql reviews
 ```
 
+`pgbench` 是 PostgreSQL 附的**壓力測試工具**：假裝有很多人同時連線，重複執行同一個 SQL 檔，再告訴你平均多久、每秒能完成幾次。
+
 | 參數 | 意思 |
 | --- | --- |
 | `-c 10` | 模擬 10 個連線 |
@@ -92,6 +107,8 @@ docker compose exec cxcxc-db pgbench -n -U postgres -c 10 -j 2 -T 10 \
 CREATE INDEX reviews_course_created_idx
 ON reviews (course, created_at);
 ```
+
+`CREATE INDEX 索引名稱 ON 表 (欄位)` 是**替這些欄位建立索引**。表裡的資料不會變，只是多一份排好順序的目錄。
 
 索引像書後面的索引頁，先照課程分好，同一門課裡再照時間排好。要找 aws-saa 最新的 20 則，翻到 aws-saa 那一段，從最後面往前拿就好。
 
@@ -119,6 +136,8 @@ EXPLAIN ANALYZE
 SELECT * FROM reviews
 WHERE content LIKE '%架構圖%';
 ```
+
+`LIKE` 是**模糊比對**，`%` 代表「任何文字都可以」，所以 `'%架構圖%'` 是找內容裡任何位置有「架構圖」的評論。
 
 我的結果又回到整張表讀完：
 

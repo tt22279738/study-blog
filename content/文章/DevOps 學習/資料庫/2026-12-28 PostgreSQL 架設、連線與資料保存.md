@@ -140,6 +140,14 @@ docker compose up -d
 docker compose ps
 ```
 
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `docker compose up -d` | 照 `compose.yaml` 建立並啟動容器。`-d` 是放到背景跑，終端機可以繼續用 |
+| `docker compose ps` | 列出容器現在的狀態 |
+| `pg_isready` | 寫在上面 `healthcheck` 裡，問資料庫「準備好接受連線了嗎」。每 5 秒問一次，通過就是 `healthy` |
+
 ```
 NAME       IMAGE           SERVICE    STATUS                    PORTS
 cxcxc-db   postgres:18.7   cxcxc-db   Up 44 seconds (healthy)   5432/tcp
@@ -197,6 +205,15 @@ cxcxc-db   postgres:18.7   cxcxc-db   Up 44 seconds (healthy)   5432/tcp
 SELECT current_database(), current_user, version();
 ```
 
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `SELECT` | 查詢，把結果列出來，不會改到資料 |
+| `current_database()` | 現在連到哪一個資料庫 |
+| `current_user` | 現在用哪個帳號 |
+| `version()` | 資料庫是哪一版 |
+
 我的結果：資料庫 `reviews`、帳號 `postgres`、版本 PostgreSQL 18.7。確認過才開始動手。
 
 ## 3-1 管好資料，改錯能反悔
@@ -215,6 +232,16 @@ CREATE TABLE reviews (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 ```
+
+`CREATE TABLE reviews (...)` 是**建立一張叫 `reviews` 的表**，括號裡一行是一個欄位，寫法是「欄位名稱、資料型別、規則」。
+
+| 型別和規則 | 意思 |
+| --- | --- |
+| `bigint` | 很大的整數 |
+| `text` | 文字，不限長度 |
+| `timestamptz` | 日期時間，會處理時區 |
+| `now()` | 現在的時間 |
+| `PRIMARY KEY` | 主鍵：每一筆的身分證字號，不能重複、不能空白 |
 
 | 語法 | 作用 |
 | --- | --- |
@@ -238,6 +265,15 @@ FROM reviews
 WHERE course = 'aws-saa' AND status = '待審核';
 ```
 
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `INSERT INTO 表 (欄位) VALUES (值)` | 新增資料，一組括號是一筆 |
+| `SELECT 欄位 FROM 表` | 從哪張表查哪些欄位。`SELECT *` 是全部欄位 |
+| `WHERE` | 篩選條件，只留符合的 |
+| `AND` | 兩個條件都要符合 |
+
 新增時只填三欄，其他都靠預設值。查詢用兩個條件篩選，得到 id 1 和 2 兩筆，`gcp-ace` 那筆不會出現。
 
 ### 修改：用 id 當條件，再看改了哪一筆
@@ -248,6 +284,15 @@ SET status = '公開'
 WHERE id = 2
 RETURNING id, course, reviewer, status;
 ```
+
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `UPDATE 表` | 修改已經存在的資料 |
+| `SET 欄位 = 新的值` | 把哪個欄位改成什麼 |
+| `WHERE id = 2` | 只改這一筆 |
+| `RETURNING` | 改完順便把改到的資料列出來 |
 
 **沒寫 `WHERE` 會改到整張表。**先查出要改的 id，再用 id 當條件；`RETURNING` 會列出實際改到的資料，我的結果是只有 id 2 一筆。
 
@@ -264,6 +309,19 @@ ROLLBACK;
 SELECT count(*) FROM reviews;    -- 3，救回來了
 ```
 
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `BEGIN` | 開始一個交易：接下來的修改先不算數 |
+| `COMMIT` | 確定：把交易裡的修改正式存起來 |
+| `ROLLBACK` | 反悔：取消交易裡的所有修改，回到 `BEGIN` 之前 |
+| `DELETE FROM 表` | 刪除資料，表還在。沒寫 `WHERE` 就是全部刪掉 |
+| `count(*)` | 數有幾筆 |
+| `--` | 後面是註解，不會執行 |
+
+可以想成編輯文件：`BEGIN` 是開始改，`COMMIT` 是存檔，`ROLLBACK` 是不存檔直接關掉。
+
 確認沒問題才 `COMMIT`。**`COMMIT` 之後就不能 `ROLLBACK` 了**，那時候要靠備份。
 
 ### 刪掉容器，資料還在嗎
@@ -273,6 +331,19 @@ docker compose rm -sf cxcxc-db    # 停掉並刪除容器
 docker compose up -d              # 重新建一個
 docker compose exec cxcxc-db psql -U postgres -d reviews -c "SELECT count(*) FROM reviews;"
 ```
+
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `docker compose rm -sf cxcxc-db` | 刪除容器。`-s` 先停止，`-f` 不再詢問 |
+| `docker compose exec cxcxc-db ...` | 到 `cxcxc-db` 容器裡面執行後面的指令 |
+| `psql` | PostgreSQL 的文字版操作工具，和 pgAdmin 做的事一樣 |
+| `-U postgres` | 用哪個帳號 |
+| `-d reviews` | 連到哪個資料庫 |
+| `-c "..."` | 執行引號裡的 SQL，做完就離開 |
+
+後面幾篇的指令大多是「`docker compose exec 容器` + 工具 + 參數」這個組合。
 
 結果還是 **3 筆**。容器只是跑程式的地方，資料在 `db-data` 資料卷裡，新容器掛上同一個資料卷就接著用。
 

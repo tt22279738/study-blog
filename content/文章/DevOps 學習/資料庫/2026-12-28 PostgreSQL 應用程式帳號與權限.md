@@ -35,6 +35,8 @@ flowchart LR
 CREATE ROLE cxcxc_app LOGIN PASSWORD '自己設的密碼';
 ```
 
+`CREATE ROLE` 是**建立一個資料庫帳號**。PostgreSQL 把帳號叫做 role（角色）。
+
 - `LOGIN` 代表這個帳號可以登入。
 - 剛建好時能登入，但還不能讀寫 `reviews`，要另外給權限。
 
@@ -43,6 +45,8 @@ CREATE ROLE cxcxc_app LOGIN PASSWORD '自己設的密碼';
 ```sql
 GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;
 ```
+
+`GRANT` 是**給權限**，讀法是「把（查詢、新增、修改）這幾種權限，在 `reviews` 這張表上，給 `cxcxc_app`」。要收回就用相反的 `REVOKE ... FROM`。
 
 | 權限 | 給不給 | 原因 |
 | --- | --- | --- |
@@ -77,6 +81,8 @@ RETURNING id, reviewer, status;
 ```sql
 DROP TABLE reviews;
 ```
+
+`DROP TABLE` 是**把整張表刪掉**，連表的結構都不見。`DELETE` 只刪裡面的資料，表還在。
 
 我的結果：
 

@@ -39,6 +39,8 @@ FROM pg_stat_activity
 WHERE datname = 'reviews';
 ```
 
+`pg_stat_activity` 是資料庫**自己記錄的連線清單**，一列就是一個連線，可以像查一般的表一樣查它。`left(query, 40)` 是只取前 40 個字，`WHERE datname = 'reviews'` 是只看連到 `reviews` 的。
+
 | 欄位 | 意思 |
 | --- | --- |
 | `pid` | 連線編號，之後要中斷就靠它 |
@@ -67,6 +69,15 @@ BEGIN;
 UPDATE reviews SET status = '隱藏' WHERE id = 1;
 ```
 
+**指令說明：**
+
+| 指令 | 在做什麼 |
+| --- | --- |
+| `BEGIN` | 開始一個交易，接下來的修改先不算數 |
+| `UPDATE ... SET ... WHERE` | 修改符合條件的資料，這裡是把 id 1 改成「隱藏」 |
+| `COMMIT` | 確定存起來，並放開占住的資料。**這裡故意不執行** |
+| `ROLLBACK` | 取消修改，也會放開占住的資料 |
+
 畫面顯示 `UPDATE 1`，看起來已經成功，其實交易還沒結束，這一筆還被占著。
 
 再用 `cxcxc_app` 改同一筆：
@@ -92,6 +103,8 @@ FROM pg_stat_activity w
 JOIN pg_stat_activity b ON b.pid = ANY(pg_blocking_pids(w.pid));
 ```
 
+`JOIN ... ON` 是**把兩份清單照條件配對**。這裡把同一份連線清單用兩次，一份當「在等的人」，一份當「擋路的人」，配成一列一列的「誰在等誰」。
+
 `w` 是在等的人（waiting），`b` 是擋路的人（blocking）。`pg_blocking_pids()` 給它一個連線編號，它會回答是誰擋住這個連線。
 
 我的結果：
@@ -110,6 +123,8 @@ JOIN pg_stat_activity b ON b.pid = ANY(pg_blocking_pids(w.pid));
 ```sql
 SELECT pg_terminate_backend(6839);
 ```
+
+`pg_terminate_backend(編號)` 是**強制中斷那個連線**，效果像把對方的視窗關掉。
 
 括號裡填自己查到的 `blocking_pid`，**每次都不一樣**。回傳 `true` 就是已經送出中斷。
 
