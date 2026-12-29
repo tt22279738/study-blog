@@ -1391,6 +1391,7 @@ const folderOrder = {
   "資安網路技術": 5, // 12/7
   "DevOps 學習": 6, // 12/14
   "AWS": 7, // 12/17
+  "自主學習": 8, // 課堂之外
   "Linux Base": 1,
   "Shell Script": 2,
   "Linux Server": 3,
