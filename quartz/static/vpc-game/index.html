@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VPC 大樓闖關</title>
-<meta name="claude:search" content="VPC 大樓闖關 is a browser puzzle game in Traditional Chinese that teaches AWS VPC networking. The player fixes subnets, internet gateway, route tables, security groups, NACL, NAT gateway and peering, then sends a little envelope through a cartoon building to see where it gets blocked and why. Eight levels with stars, on a bright yellow scene. Also: AWS networking quiz, cloud network simulator, study game.">
+<meta name="claude:search" content="VPC 大樓闖關 is a browser puzzle game in Traditional Chinese that teaches AWS VPC networking. The player fixes subnets, internet gateway, route tables, security groups, NACL, NAT gateway and peering, then sends a little envelope through a cartoon building to see where it gets blocked and why. Eight levels with stars, phones get a blue sky scene with a settings sheet, computers a bright yellow two-column layout. Also: AWS networking quiz, cloud network simulator, study game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<style>
+<style media="(min-width:820px)">
 :root{color-scheme:light dark;--sky:light-dark(#ffd028,#33204a);--ink:light-dark(#2a1512,#fff3dc);--pan:light-dark(#fffaf0,#24153a);--line:light-dark(#2a1512,#f3d9b0);--brick:light-dark(#cf3a24,#a93222);--brick2:light-dark(#a82a18,#7f2217);--wall:light-dark(#fff1cf,#59406f);--wall2:light-dark(#ffe0a3,#493360);--blue:light-dark(#1d4fd8,#8db4ff);--onb:light-dark(#fff,#1c1030);--good:light-dark(#14663a,#8fe3ad);--bad:light-dark(#b01c10,#ffab9c);--soft:light-dark(#f6e7c4,#38244f);--moon:light-dark(#fff6cf,#ffe9a8);--hill:light-dark(#f5b700,#432b5e);--road:light-dark(#5b3a30,#170d24);--obj:#fffaf0;--obk:#2a1512}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -48,21 +48,81 @@ a{color:var(--blue);font-weight:700}
 #pk{transition:transform .42s ease-in-out}
 @media(prefers-reduced-motion:reduce){#pk{transition:none}}
 @media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}.stage{position:static}nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style><script>
-// 部落格版：跟著部落格的深淺色，嵌在文章裡時自動調整高度
+</style>
+<style media="(max-width:819.98px)">
+:root{color-scheme:light dark;--sky:light-dark(#7cc8f5,#1d2350);--sky2:light-dark(#d8f1ff,#6a4f8f);--hill:light-dark(#8ed0a4,#33305f);--hill2:light-dark(#6dbb89,#272650);--road:light-dark(#5a6272,#15172f);--ink:light-dark(#1c2333,#f3f1fa);--mut:light-dark(#545d70,#b4b3cc);--bg:light-dark(#fff,#191b33);--track:light-dark(#edf1f6,#2a2d4d);--pick:light-dark(#1c2333,#f3f1fa);--onpick:light-dark(#fff,#191b33);--go:#ff7a59;--go2:#d4502f;--good:light-dark(#0f7043,#7fe0ab);--bad:light-dark(#c02a17,#ffa796);--badbg:light-dark(#fff0ec,#43243a);--goodbg:light-dark(#e8f8ef,#1e3d3f);--hintbg:light-dark(#fff6d6,#3f3a3c);--link:light-dark(#1558c0,#9cc4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+#app{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--bg)}
+header{background:var(--sky);padding:8px 14px 0}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+h1{font-size:19px;line-height:1.2;font-weight:900;margin:0;flex:1}
+.top a{color:inherit;font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
+#score{font-weight:700;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:440px;margin:auto;position:relative}
+nav::before{content:"";position:absolute;left:6%;right:6%;top:21px;height:3px;background:var(--ink);opacity:.25}
+nav button{position:relative;background:none;border:0;padding:6px 0 0;height:52px;color:var(--ink);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+nav i{display:grid;place-items:center;width:32px;height:32px;margin:auto;border-radius:50%;background:var(--sky2);font-style:normal}
+nav .done i{background:var(--bg)}
+nav [aria-current] i{background:var(--go);color:#1c2333;box-shadow:0 0 0 3px var(--bg)}
+nav s{display:flex;justify-content:center;gap:3px;margin-top:6px;text-decoration:none}
+nav s b{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.22}nav s .on{opacity:1}
+.stage{background:linear-gradient(var(--sky),var(--sky2));overflow:hidden}
+#sv{display:block;width:100%;height:min(36dvh,74vw)}
+#cap{background:#1c2333;color:#fff;font-size:15px;line-height:1.45;padding:6px 16px;min-height:50px;display:flex;align-items:center;gap:10px}
+#cap b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#48536b}
+#cap .g{background:#1f9d62}#cap .b{background:#dc4027}
+.sheet{overflow-y:auto;padding:12px 16px 20px;overscroll-behavior:contain}
+h2{font-size:22px;line-height:1.25;font-weight:900;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 8px;max-width:40em}
+.brief{color:var(--mut)}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend{font-weight:700;padding:0;margin-bottom:6px;font-size:15px}
+.seg{display:grid;gap:4px;padding:4px;border-radius:14px;background:var(--track)}
+label{position:relative;display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 5px;border-radius:10px;font-size:14px;line-height:1.3;cursor:pointer}
+label input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+label:has(:checked){background:var(--pick);color:var(--onpick);font-weight:700}
+label:has(:focus-visible),button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.card{border-radius:16px;padding:14px 16px;margin-bottom:16px}.card p:last-child{margin:0}
+.fail{background:var(--badbg)}.fail h3{color:var(--bad)}.win{background:var(--goodbg)}.win h3{color:var(--good)}.tip{background:var(--hintbg)}
+.star{font-size:30px;line-height:1.1;letter-spacing:4px;color:var(--go)}
+.goals{margin:20px 0 0;padding:0;list-style:none}
+.goals li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:7px 0;font-size:15px}
+.goals li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--track);font-size:13px}
+.goals .g{background:var(--goodbg);color:var(--good)}.goals .b{background:var(--badbg);color:var(--bad)}
+small{font-size:14px;color:var(--mut);display:block}
+summary{cursor:pointer;color:var(--link);font-weight:700;min-height:36px;display:flex;align-items:center;font-size:14px}
+.act{display:flex;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--track)}
+.act button{font:inherit;font-weight:700;color:var(--ink);background:var(--track);border:0;border-radius:14px;min-height:50px;padding:0 16px;cursor:pointer}
+.act #go{flex:1;background:var(--go);color:#1c2333;font-size:18px;font-weight:900;box-shadow:inset 0 -4px var(--go2)}
+.act #go:active{box-shadow:none;transform:translateY(2px)}
+a{color:var(--link);font-weight:700}
+[hidden]{display:none!important}
+svg text{font-family:inherit;font-weight:700}
+#pk{transition:transform .42s ease-in-out}
+#cover{display:block;text-decoration:none;color:var(--ink);background:linear-gradient(var(--sky),var(--sky2));padding-bottom:18px;text-align:center}
+#cover svg{display:block;width:100%;height:auto}
+#cover span{display:block;margin:14px 16px 0;padding:14px;border-radius:14px;background:var(--go);color:#1c2333;font-size:18px;font-weight:900;box-shadow:inset 0 -4px var(--go2)}
+@media(prefers-reduced-motion:reduce){#pk{transition:none}}
+</style>
+<script>
+// 放在部落格時跟著部落格的深淺色
 {
   const root = document.documentElement;
   let host = null;
   try { if (window.frameElement) host = parent.document.documentElement; } catch (e) {}
-  const theme = () => { let t = host && host.getAttribute('saved-theme'); if (!t) try { t = localStorage.getItem('theme'); } catch (e) {} if (t === 'dark' || t === 'light') root.dataset.theme = t; };
-  theme();
-  if (host) {
-    const themeWatch = new MutationObserver(theme); themeWatch.observe(host, { attributes: true, attributeFilter: ['saved-theme'] });
-    addEventListener('DOMContentLoaded', () => { const fit = new ResizeObserver(() => { frameElement.style.height = document.body.offsetHeight + 'px'; }); fit.observe(document.body); });
+  window.blogHost = host;
+  if (host || location.hostname.endsWith('github.io')) {
+    const theme = () => { let t = host && host.getAttribute('saved-theme'); if (!t) try { t = localStorage.getItem('theme'); } catch (e) {} if (t === 'dark' || t === 'light') root.dataset.theme = t; };
+    theme();
+    if (host) { const w = new MutationObserver(theme); w.observe(host, { attributes: true, attributeFilter: ['saved-theme'] }); }
   }
 }
-</script>
-</head><body><main>
+</script></head><body>
+<template id="t-pc"><main>
 <header><h1>VPC 大樓闖關</h1><strong id="score"></strong></header>
 <nav id="nav" aria-label="關卡"></nav>
 <div class="game">
@@ -70,7 +130,17 @@ a{color:var(--blue);font-weight:700}
 <section class="panel"><h2 id="ti"></h2><p id="br"></p><div id="ct"></div><ul class="tests" id="ts"></ul>
 <div class="act"><button class="go" id="go">送出封包</button><button id="hi">提示</button><button id="re">重設</button><button class="next" id="nx" hidden>下一關</button></div>
 <div class="box" id="hb" hidden></div><div class="box" id="lb" hidden></div></section>
-</div></main><script>
+</div></main></template>
+<template id="t-phone">
+<div id="app">
+<header><div class="top"><a id="bk" href="../../文章/aws/2026-12-30-vpc-大樓闖關" hidden>‹ 部落格</a><h1>VPC 大樓闖關</h1><span id="score"></span></div><nav id="nav" aria-label="關卡"></nav></header>
+<section class="stage"><svg id="sv" viewBox="0 0 390 288" role="img" aria-label="VPC 大樓場景"></svg><div id="cap" aria-live="polite"></div></section>
+<main class="sheet" id="sh"><div id="rs"></div><h2 id="ti"></h2><p class="brief" id="br"></p><div id="ct"></div><ul class="goals" id="ts"></ul></main>
+<div class="act"><button id="hi">提示</button><button id="re">重設</button><button id="go">送出封包</button></div>
+</div>
+<a id="cover" target="_top" hidden></a>
+</template>
+<script>
 // 封包規則引擎：每個 test 回傳 {steps:[{at,ok,msg}], ok}
 const cidr = c => { const [ip, n] = c.split('/'); const b = ip.split('.').reduce((a, x) => a * 256 + +x, 0); const size = 2 ** (32 - n); return [b, b + size - 1]; };
 const inside = (a, b) => { const x = cidr(a), y = cidr(b); return x[0] >= y[0] && x[1] <= y[1]; };
@@ -94,6 +164,10 @@ function web(s, from, port) {
     ['out', true, '回應送到，連線成功', '']
   ]);
 }
+const idle443 = s => run([
+  ['out', true, '有人來敲 443', ''], ['gate', true, '進大門', ''],
+  ['sg', s.https !== 'none', '安全群組對所有人開著 443，但裡面沒有程式在用', '安全群組沒有 443 規則，擋在門外。']
+]);
 // 樓下 EC2 → 樓上資料庫
 function db(s, kind) {
   const ok = s.dsg === 'any' || (s.dsg === 'ip' && kind === 'app1') || (s.dsg === 'sg' && kind !== 'other');
@@ -173,16 +247,16 @@ const LEVELS = [
     learn: '子網路沒有「公有」的開關，差別只在路由表有沒有 0.0.0.0/0 → IGW。機器自己還要有公有 IP，外面才找得到。', cmp: '0.0.0.0/0 → IGW 就是路由器上的預設路由 ip route 0.0.0.0 0.0.0.0。', note: VPCNOTE },
   { name: '換門鎖', scene: 'web', brief: '有人整理安全群組時改錯了：網站連不上，SSH 還對全世界開著。讓訪客看得到網站，SSH 只留給 EC2 Instance Connect。',
     init: { http: 'none', ssh: 'any' },
-    ctl: [['http', '傳入 HTTP 80 的來源', [['none', '沒有規則'], ['ic', 'instance-connect'], ['any', '0.0.0.0/0']]], ['ssh', '傳入 SSH 22 的來源', [['none', '沒有規則'], ['ic', 'instance-connect'], ['any', '0.0.0.0/0']]]],
+    ctl: [['http', '傳入 HTTP 80 的來源', [['none', '沒有規則'], ['ic', 'Instance Connect'], ['any', '0.0.0.0/0']]], ['ssh', '傳入 SSH 22 的來源', [['none', '沒有規則'], ['ic', 'Instance Connect'], ['any', '0.0.0.0/0']]]],
     tests: [['訪客打開網站（HTTP 80）', true, s => web(s, 'any', 80)], ['你用 Instance Connect 連進主機（SSH 22）', true, s => web(s, 'ic', 22)], ['陌生人試著 SSH 進來', false, s => web(s, 'any', 22)]],
     hint: '網站給所有人看，管理的門只給一個來源。',
     learn: '安全群組只能寫「允許」，沒寫到的就擋。它有狀態，傳入放行後，回應會自動放行，不用另外開傳出。', cmp: '課堂上誤刪 HTTP 80 那次，網站紀錄一筆都沒有，就是因為請求在門鎖這關就被擋了。', note: AUDNOTE },
   { name: '走錯門', scene: 'web', brief: '安全群組開了 HTTP 80，訪客用 Brave 打開卻出現 ERR_CONNECTION_TIMED_OUT。看看瀏覽器到底敲了哪一扇門。',
     init: { url: 'https' },
     ctl: [['url', '瀏覽器的網址', [['https', 'https://203.0.113.10'], ['http', 'http://203.0.113.10']]], ['https', '傳入 HTTPS 443 的來源', [['none', '沒有規則'], ['any', '0.0.0.0/0']]]],
-    tests: [['訪客打開課程頁', true, s => web(s, 'any', s.url === 'https' ? 443 : 80)]],
+    tests: [['訪客打開課程頁', true, s => web(s, 'any', s.url === 'https' ? 443 : 80)], ['沒用到的 443 要關著', false, idle443]],
     hint: 'https 走 443，http 走 80。就算把 443 打開，裡面有程式在聽嗎？',
-    learn: 'Brave 會自動把網址升級成 https，走的是 443。連不上時先看網址是 http 還是 https，再對照安全群組開了哪些連接埠。', cmp: '「逾時」多半是被防火牆丟掉，「被拒」是到了主機但沒有程式在聽。', note: EC2NOTE },
+    learn: 'Brave 會自動把網址升級成 https，走的是 443。連不上時先看網址是 http 還是 https，再對照安全群組開了哪些連接埠。用不到的連接埠就不要開。', cmp: '「逾時」多半是被防火牆丟掉，「被拒」是到了主機但沒有程式在聽。', note: EC2NOTE },
   { name: '樓層門禁', scene: 'web', brief: '安全群組檢查過沒問題，網站還是連不上。這次問題在樓層入口的 NACL，進和出都要看。',
     init: { nin: 'deny80', nout: '80' },
     ctl: [['nin', 'NACL 傳入規則', [['deny80', '90 拒絕 80，100 允許全部'], ['all', '只有 100 允許全部']]], ['nout', 'NACL 傳出規則', [['none', '全部拒絕'], ['80', '只允許 80'], ['eph', '允許 1024–65535']]]],
@@ -235,6 +309,7 @@ function why(l, s, t) {
     gate: ['IGW 只幫有公有 IP 的機器做一對一轉換。這台只有私有 IP，就算送得出去，外面的伺服器也不知道要回給誰。', '樓上的路由表，要找一個有公有 IP 的東西代替它出去。'],
     pnat: ['NAT 閘道是拿自己的公有 IP 幫別人上網，所以它自己要先能走到 IGW。放在私有子網路，它的路由表沒有通往 IGW 的路，自己都出不去。', 'NAT 閘道放在哪一層。']
   }[at];
+  if (n === '走錯門' && !t.want) return ['容器只聽 80，443 開著也沒有人接，對訪客沒有幫助。多開一扇沒人看的門，之後主機上只要有程式剛好用到 443，就會直接對全世界公開。', '傳入 HTTPS 443 的來源。'];
   if (!t.want) return ['SSH 的來源開成 0.0.0.0/0，等於全世界都能走到登入這一步。網路上隨時有程式在掃 22 埠、猜密碼，管理用的門不能對所有人開。', '傳入 SSH 22 的來源。'];
   return {
     out: ['10.0.x.x 是私有 IP，全世界很多網路都在用同樣的號碼，網際網路上的路由器不會轉送。要有獨一無二的公有 IP，外面的人才找得到這台機器。', '自動指派公有 IPv4。'],
@@ -245,7 +320,9 @@ function why(l, s, t) {
     host: ['安全群組只決定封包能不能進門，不會幫你開服務。網站容器只聽 80，封包到了 443 沒有人接，主機就回「拒絕連線」。要用 https，得先裝憑證並讓程式聽 443。', '瀏覽器的網址。']
   }[at];
 }
-{
+
+// ===== 電腦介面 =====
+function uiPc() {
 const $ = i => document.getElementById(i), BLOG = 'https://tt22279738.github.io/study-blog/';
 const KEY = 'vpc-building-v1';
 let cur = 0, st = start(LEVELS[0]), tries = 0, hint = false, res = null, busy = false, skip = false, best = {}, run_ = 0;
@@ -357,8 +434,162 @@ $('go').addEventListener('click', go);
 $('hi').addEventListener('click', () => { hint = true; after(); });
 $('re').addEventListener('click', () => load(cur));
 $('nx').addEventListener('click', () => { load(cur + 1); $('nav').scrollIntoView({ block: 'center' }); });
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ cur, st, tries, hint, done: !!res }));
-const boot = d => { const f = LEVELS.findIndex((_, i) => !best[i]); d && LEVELS[d.cur] ? load(d.cur, d) : load(f < 0 ? 0 : f); };
+window.gameState = () => ({ cur, st, tries, hint, done: !!res });
+const hot = window.claude?.hot; hot?.snapshot?.(window.gameState);
+let moved = null; try { moved = JSON.parse(sessionStorage.getItem('vpc-move')); sessionStorage.removeItem('vpc-move'); } catch (e) {}
+
+const boot = d => { d = moved || d; const f = LEVELS.findIndex((_, i) => !best[i]); d && LEVELS[d.cur] ? load(d.cur, d) : load(f < 0 ? 0 : f); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
+if (window.blogHost) { const fit = new ResizeObserver(() => { frameElement.style.height = document.body.offsetHeight + 'px'; }); fit.observe(document.body); }
+}
+
+// ===== 手機介面 =====
+function uiPhone() {
+const $ = i => document.getElementById(i), BLOG = 'https://tt22279738.github.io/study-blog/', KEY = 'vpc-building-v1', LAST = LEVELS.length - 1;
+let cur = 0, st = start(LEVELS[0]), tries = 0, hint = false, res = null, busy = false, skip = false, best = {}, run_ = 0, got = 0;
+try { best = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} };
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---- 場景：390 x 300，樓下地板 y=278，樓上地板 y=156 ----
+const INK = '#1c2333', DN = 278, UP = 156;
+const T = (x, y, t, s = 13, f = INK, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${f};font-size:${s}px">${t}</text>`;
+const R = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="fill:${f}"/>`;
+const back = `<path d="M-400 214q90-60 190-20t190-30t170 10t180-20t220 30t260-10v130H-400z" style="fill:var(--hill)"/><path d="M-400 250q120-40 260-10t260-10t260 0t410-10v90H-400z" style="fill:var(--hill2)"/>` + R(-400, DN, 1200, 400, 'var(--road)') + ``, sun = x => `<circle cx="${x}" cy="34" r="15" fill="#ffe08a"/>`;
+const person = `<path d="M13 ${DN}v-14q0-19 17-19t17 19v14z" fill="#2f6fde"/><circle cx="30" cy="236" r="13" fill="#ffd9b8"/><path d="M16 235q0-15 14-15t14 14q-8 0-14-6q-5 6-14 7z" fill="#46291f"/><circle cx="25.500" cy="239" r="1.800" fill="${INK}"/><circle cx="34.500" cy="239" r="1.800" fill="${INK}"/>`;
+const mouth = (x, y, ok) => `<circle cx="${x - 7}" cy="${y}" r="2.500" fill="${INK}"/><circle cx="${x + 7}" cy="${y}" r="2.500" fill="${INK}"/><path d="M${x - 5} ${ok ? y + 6 : y + 10}q5 ${ok ? 6 : -6} 10 0" fill="none" stroke="${INK}" stroke-width="2.200" stroke-linecap="round"/>`;
+const pc = (x, F, name, ok, c, d) => R(x - 23, F - 52, 46, 48, d, 9) + R(x - 23, F - 52, 46, 44, c, 9) + R(x - 16, F - 46, 32, 25, '#fff', 5) + mouth(x, F - 37, ok) + R(x - 12, F - 16, 24, 3, d, 1.5) + T(x, F - 59, name);
+const sign = (x, F, l, bad) => R(x - 2.5, F - 24, 5, 24, '#8a6a4f') + R(x - 35, F - 60, 70, 40, bad ? '#ffd3c9' : '#fff', 7) + T(x, F - 44, '路由表', 13) + T(x, F - 27, l, 13, bad ? '#b3230f' : '#1558c0');
+const door = (x, F, open) => R(x - 17, F - 52, 34, 52, '#a9763f', 5) + (open ? R(x - 12, F - 47, 24, 47, '#7a5128', 3) : R(x - 13, F - 48, 26, 48, '#e2553b', 3) + `<circle cx="${x + 7}" cy="${F - 24}" r="2.500" fill="#fff"/>`) + T(x, F - 59, 'NACL');
+const lock = (x, F) => R(x - 3, F - 52, 6, 52, '#b9a4e8', 3) + `<path d="M${x - 8} ${F - 28}v-7a8 8 0 0 1 16 0v7" fill="none" stroke="#5c43a8" stroke-width="4"/>` + R(x - 13, F - 30, 26, 21, '#7b5cd6', 5) + `<circle cx="${x}" cy="${F - 20}" r="3" fill="#fff"/>` + T(x, F - 59, 'SG');
+const nat = (x, F) => R(x - 21, F - 52, 42, 52, '#e79a1c', 8) + `<path d="M${x - 11} ${F - 26}h20m-7-8l8 8l-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + T(x, F - 59, 'NAT');
+const sprite = `<g id="pk"><path d="M-6 10v8m12-8v8" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"/><rect x="-19" y="-14" width="38" height="27" rx="6" fill="#fff" stroke="${INK}" stroke-width="2.500"/><path d="M-17-11L0 1L17-11" fill="#ffd0c4" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><circle cx="-6" cy="5" r="2.200" fill="${INK}"/><circle cx="6" cy="5" r="2.200" fill="${INK}"/><g id="mk"></g></g>`;
+const RL = { local: 'local', igw: '→ IGW', nat: '→ NAT' }, U1 = '#ffe9c9', U2 = '#dff1ff', DIM = '#c9ccd6';
+let P = {};
+const shell = (x, w, name, c = '#ff8f70', d = '#d95f40') => R(x + 14, 6, w - 28, 24, d, 6) + T(x + w / 2, 23, name, 13, INK) + R(x - 4, 30, w + 8, 9, d, 3) + R(x, 38, w, DN - 38, c);
+function web_(l, s) {
+  const up = l.db || l.natLv;
+  P = { out: [30, 196], gate: [66, 250], sign: [114, 250], nacl: [181, 250], sg: [234, 250], host: [318, 246], psign: [114, 128], psg: [234, 128], phost: [318, 124], nat: [181, 250], pnat: [181, 128] };
+  let h = back + sun(28) + person + shell(66, 318, 'VPC 10.0.0.0/16') + R(73, 44, 304, UP - 44, up ? U1 : '#f1d9bd') + R(73, 164, 304, DN - 164, U2) + R(102, UP, 24, 8, '#8a6a4f');
+  h += T(80, 60, up ? (s.prt === 'igw' ? '二樓 變成公有了' : '二樓 私有子網路') : '二樓 私有子網路', 13, up && s.prt === 'igw' ? '#b3230f' : INK, 'start') + T(80, 180, s.rt === 'igw' ? '一樓 公有子網路' : '一樓 還不是公有', 13, INK, 'start');
+  h += s.igw === 'on' ? R(62, DN - 58, 12, 58, '#5a3a22', 2) + R(3, 148, 56, 22, '#fff', 6) + T(31, 164, '有 IGW') : R(60, DN - 62, 16, 62, '#8f96a6', 2) + `<path d="M58 ${DN - 42}l20 20m0-20l-20 20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` + R(3, 148, 56, 22, '#ffd3c9', 6) + T(31, 164, '沒大門', 13, '#b3230f');
+  h += sign(114, DN, RL[s.rt], s.rt === 'local');
+  if (up) {
+    h += sign(114, UP, RL[s.prt]) + lock(234, UP) + pc(318, UP, l.db ? 'PostgreSQL' : '私有機器', !l.db || s.pub === 'no', '#f59ac5', '#c9608f');
+    if (l.db) h += T(371, 60, s.pub === 'yes' ? '有公有 IP' : '只有私有 IP', 13, s.pub === 'yes' ? '#b3230f' : INK, 'end');
+  } else h += [100, 160, 220, 280].map(x => R(x + 8, 82, 34, 42, '#d9b995', 4)).join('');
+  if (l.natLv && s.nat !== 'none') h += s.nat === 'pub' ? nat(181, DN) : nat(181, UP);
+  if (!l.natLv) h += door(181, DN, !(s.nin === 'deny80' || s.nout === '80' || s.nout === 'none'));
+  h += lock(234, DN) + pc(318, DN, l.db ? 'app-sg 主機' : 'EC2 網站', true, '#6db6f7', '#357fc4');
+  if (!up) h += T(371, 180, s.pip === 'on' ? '203.0.113.10' : '沒有公有 IP', 13, s.pip === 'on' ? '#1558c0' : '#b3230f', 'end');
+  return h;
+}
+function floors_(l, s) {
+  P = { out: [30, 196] };
+  let h = back + sun(28) + person + shell(66, 318, 'VPC 10.0.0.0/16');
+  [['v2', 'private2'], ['v1', 'private1'], ['p2', 'public2'], ['p1', 'public1']].forEach(([k, n], i) => {
+    const y = 44 + i * 59, r = k === 'p1' ? { ok: true } : floor(s, k), c = k === 'p1' ? '10.0.0.0/20' : s[k] || '還沒選';
+    P[k] = [100, y + 28];
+    h += R(73, y, 304, 53, r.ok ? (i > 1 ? U2 : U1) : DIM) + T(130, y + 22, n, 14, INK, 'start') + T(130, y + 42, c, 15, r.ok ? '#1558c0' : '#a32411', 'start');
+    for (const x of [280, 326]) h += R(x, y + 10, 34, 33, r.ok ? '#fff' : '#a5a9b8', 4) + (r.ok ? R(x + 3, y + 13, 28, 27, '#ffd66b', 2) : '');
+  });
+  return h;
+}
+function peer_(l, s) {
+  P = { out: [195, 80], a: [92, 246], asign: [92, 128], bridge: [195, 118], bsign: [298, 128], bsg: [242, 250], b: [318, 246] };
+  const lap = s.vc === '10.0.0.0/16', on = s.acc === 'yes' && !lap;
+  const b = (x, n, c, col, d) => shell(x, 168, n, col, d) + R(x + 7, 44, 154, UP - 44, U1) + R(x + 7, 164, 154, DN - 164, U2) + T(x + 84, 61, c, 14, lap ? '#a32411' : INK);
+  return back + sun(195) + b(8, '我們的 VPC', '10.0.0.0/16', '#ff8f70', '#d95f40') + b(214, '廠商 VPC', s.vc, '#8fc1f2', '#6aa3dc')
+    + (on ? R(170, 104, 50, 34, '#5a6272') + R(170, 108, 50, 24, '#fff') + T(195, 125, 'pcx', 13, '#1558c0') : R(170, 104, 16, 34, '#8f96a6', 2) + R(204, 104, 16, 34, '#8f96a6', 2))
+    + sign(92, UP, { local: '沒有路', igw: '→ IGW', pcx: '→ pcx' }[s.ra], s.ra === 'local') + sign(298, UP, s.rb === 'pcx' ? '→ pcx' : '沒有路', s.rb !== 'pcx')
+    + pc(92, DN, '我們的 EC2', true, '#6db6f7', '#357fc4') + lock(242, DN) + pc(318, DN, '廠商主機', true, '#f59ac5', '#c9608f');
+}
+const draw = l => ({ web: web_, floors: floors_, peer: peer_ })[l.scene](l, st);
+const move = k => { const p = P[k] || P.out; $('pk').style.transform = `translate(${p[0]}px,${p[1]}px)`; };
+const scene = () => { $('sv').innerHTML = draw(LEVELS[cur]) + sprite; move(LEVELS[cur].scene === 'peer' ? 'a' : 'out'); };
+const mark = ok => $('mk').innerHTML = ok == null ? '' : `<circle cx="19" cy="-17" r="12" fill="${ok ? '#1f9d62' : '#dc4027'}" stroke="#fff" stroke-width="2.500"/><path d="${ok ? 'M13-17l4 5l8-9' : 'M14-22l10 10m0-10l-10 10'}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+
+// ---- 介面 ----
+const cap = (t, k) => { $('cap').innerHTML = `<b class="${k === true ? 'g' : k === false ? 'b' : ''}">${k === true ? '✓' : k === false ? '✕' : '›'}</b><span>${t}</span>`; };
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const whyBox = t => { const [a, b] = why(LEVELS[cur], st, t); return `<p>${a}</p><p><b>往哪裡查：</b>${b}</p>`; };
+const last = t => t.r.steps.find(q => !q.ok) || t.r.steps.at(-1);
+const won = () => !!res && res.every(t => t.pass);
+function heads() {
+  $('nav').innerHTML = LEVELS.map((l, i) => `<button data-i="${i}" class="${best[i] ? 'done' : ''}" ${i === cur ? 'aria-current="true"' : ''} aria-label="第 ${i + 1} 關 ${l.name}，${best[i] ? best[i] + ' 顆星' : '未過關'}"><i>${i + 1}</i><s>${[1, 2, 3].map(n => `<b class="${best[i] >= n ? 'on' : ''}"></b>`).join('')}</s></button>`).join('');
+  $('score').textContent = `★ ${Object.values(best).reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}`;
+}
+function goals() {
+  $('ts').innerHTML = `<h3>${LEVELS[cur].scene === 'floors' ? '檢查項目' : '要達成的事'}</h3>` + LEVELS[cur].tests.map(([n, want], i) => {
+    const r = res && res[i];
+    return `<li><b class="${r ? r.pass ? 'g' : 'b' : ''}">${r ? r.pass ? '✓' : '✕' : want ? '通' : '擋'}</b><div>${n}${r ? `<small>${last(r).msg}</small>${r.pass ? '' : `<details><summary>為什麼？</summary>${whyBox(r)}</details>`}` : ''}</div></li>`;
+  }).join('');
+}
+function ctl() {
+  $('ct').innerHTML = LEVELS[cur].ctl.map(([k, n, o]) => `<fieldset><legend>${n}</legend><div class="seg" style="grid-template-columns:repeat(${o.length === 2 ? 2 : 3},minmax(0,1fr))">${o.map(([v, t], i) => `<label><input type="radio" id="c-${k}-${i}" name="${k}" value="${v}" ${st[k] === v ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>`).join('');
+}
+function result() {
+  const l = LEVELS[cur]; let h = '';
+  if (won()) h = `<div class="card win"><div class="star" aria-label="${got} 顆星">${stars(got)}</div><h3>${LEVELS.every((_, i) => best[i]) ? '八關全破，整棟大樓都接通了' : '過關'}</h3><p>${l.learn}</p><p>${l.cmp}</p><p><a href="${BLOG + encodeURI(l.note[1])}" target="_blank" rel="noopener">看筆記：${l.note[0]}</a></p></div>`;
+  else if (res) { const f = res.filter(t => !t.pass), t = f[0]; h = `<div class="card fail"><h3>為什麼失敗</h3><p><b>${t.n}</b>：${t.r.ok ? '通了，但這個應該要擋。' : last(t).msg}</p>${whyBox(t)}${f.length > 1 ? `<p>另外還有 ${f.length - 1} 項不對，原因在最下面的清單。</p>` : ''}</div>`; }
+  if (hint && !won()) h += `<div class="card tip"><h3>提示</h3><p>${l.hint}</p></div>`;
+  $('rs').innerHTML = h;
+}
+function label() {
+  $('go').textContent = busy ? '跳過動畫' : won() && cur < LAST ? '下一關' : res && !won() ? '再試一次' : LEVELS[cur].scene === 'floors' ? '檢查樓層' : '送出封包';
+  document.querySelectorAll('#ct input').forEach(e => e.disabled = busy);
+}
+const paint = () => { heads(); goals(); result(); label(); };
+function load(i, d) {
+  run_++; busy = false; cur = i; st = d ? { ...start(LEVELS[i]), ...d.st } : start(LEVELS[i]); tries = d ? d.tries : 0; hint = d ? d.hint : false; got = d ? d.got || 1 : 0; res = d && d.done ? judge(LEVELS[i], st) : null;
+  $('ti').textContent = `${i + 1}. ${LEVELS[i].name}`; $('br').textContent = LEVELS[i].brief;
+  ctl(); scene(); paint(); $('sh').scrollTop = 0;
+  cap(LEVELS[i].scene === 'floors' ? '灰色的樓層網段有問題，幫它們選對網段。' : '改好設定，再送出封包。');
+}
+const wait = async ms => { for (let t = 0; t < ms && !skip; t += 40) await new Promise(r => setTimeout(r, 40)); };
+async function go() {
+  if (busy) { skip = true; return; }
+  if (won() && cur < LAST) return load(cur + 1);
+  const l = LEVELS[cur], id = ++run_, q = calm(); busy = true; skip = false; tries++; res = null; paint();
+  const out = judge(l, st);
+  for (const t of out) {
+    mark(null);
+    for (const x of t.r.steps) { move(x.at); cap(x.msg); await wait(q ? 250 : 560); if (id !== run_) return; if (!x.ok) break; }
+    mark(t.pass); cap(`${t.n}：${t.pass ? t.r.ok ? '通了' : '有擋下來' : t.r.ok ? '不該通卻通了' : '被擋下來'}`, t.pass);
+    await wait(t.pass ? 900 : 1200); if (id !== run_) return;
+    if (!t.pass) break;
+  }
+  res = out; busy = false;
+  if (won()) { got = Math.max(1, (tries <= 2 ? 3 : tries <= 4 ? 2 : 1) - (hint ? 1 : 0)); best[cur] = Math.max(best[cur] || 0, got); save(); cap(`過關，送出 ${tries} 次${hint ? '，用了提示' : ''}`, true); }
+  paint(); $('sh').scrollTo({ top: 0, behavior: q ? 'auto' : 'smooth' });
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) load(+b.dataset.i); });
+$('ct').addEventListener('change', e => { st[e.target.name] = e.target.value; res = null; const y = $('sh').scrollTop, h = $('rs').offsetHeight; scene(); goals(); result(); label(); $('sh').scrollTop = y - (h - $('rs').offsetHeight); cap('設定改好了，送出去試試看。'); });
+$('go').addEventListener('click', go);
+$('hi').addEventListener('click', () => { if (busy) return; hint = true; result(); $('sh').scrollTop = 0; });
+$('re').addEventListener('click', () => load(cur));
+window.gameState = () => ({ cur, st, tries, hint, got, done: !!res });
+const hot = window.claude?.hot; hot?.snapshot?.(window.gameState);
+let moved = null; try { moved = JSON.parse(sessionStorage.getItem('vpc-move')); sessionStorage.removeItem('vpc-move'); } catch (e) {}
+
+const boot = d => { d = moved || d; const f = LEVELS.findIndex((_, i) => !best[i]); d && LEVELS[d.cur] ? load(d.cur, d) : load(f < 0 ? 0 : f); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+
+// ---- 部落格文章裡：手機顯示封面，點了開整頁 ----
+$('bk').hidden = !!window.blogHost || !location.hostname.endsWith('github.io');
+if (window.blogHost) {
+  $('app').hidden = true; $('cover').hidden = false; $('cover').href = location.href;
+  $('cover').innerHTML = `<svg viewBox="0 0 390 300" aria-hidden="true">${web_(LEVELS[2], start(LEVELS[4]))}</svg><span>開始玩</span>`;
+  const fit = () => { frameElement.style.height = $('cover').offsetHeight + 'px'; };
+  const watch = new ResizeObserver(fit); watch.observe(document.documentElement); fit();
+}
+}
+
+// ===== 依寬度選介面；轉向或縮放跨過界線時帶著進度重新載入 =====
+{
+  const wide = matchMedia('(min-width:820px)'), pick = wide.matches;
+  document.body.append(document.getElementById(pick ? 't-pc' : 't-phone').content.cloneNode(true));
+  (pick ? uiPc : uiPhone)();
+  wide.addEventListener('change', () => { try { sessionStorage.setItem('vpc-move', JSON.stringify(window.gameState())); } catch (e) {} location.reload(); });
 }
 </script></body></html>
