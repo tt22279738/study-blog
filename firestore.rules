@@ -1,8 +1,13 @@
 rules_version = '2';
-// 貼到 Firebase 主控台的 Firestore → Rules。
+// 正式規則在 Firebase 專案 word-d92eb（和字卡共用）的 Firestore → 規則，這份是備查。
 // 便利貼全部放在 blog/sticky-notes 這一份文件：任何人可以讀，只有 Tiffany 的帳號可以寫。
+// 不要整份貼上去覆蓋：正式規則裡的 UID 是真的，這裡用 OWNER_UID 代替。
 service cloud.firestore {
   match /databases/{database}/documents {
+    // 字卡：每個登入的使用者只能讀寫自己 users/{uid} 底下的資料
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
     match /blog/sticky-notes {
       allow get: if true;
       allow write: if request.auth != null && request.auth.uid == 'OWNER_UID';

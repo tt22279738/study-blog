@@ -483,22 +483,28 @@ function account(): HTMLElement {
 }
 function loginForm() {
   const form = el("form", "sn-login")
+  const email = el("input")
+  email.type = "email"
+  email.required = true
+  email.autocomplete = "username"
+  email.placeholder = "Email"
+  email.setAttribute("aria-label", "Email")
   const input = el("input")
   input.type = "password"
   input.required = true
   input.autocomplete = "current-password"
   input.placeholder = "密碼"
-  input.setAttribute("aria-label", "便利貼密碼")
+  input.setAttribute("aria-label", "密碼")
   const submit = el("button", "", "登入")
   submit.type = "submit"
   const error = el("p", "sn-error")
   error.setAttribute("role", "alert")
-  form.append(input, submit, error)
+  form.append(email, input, submit, error)
   form.addEventListener("submit", async (e) => {
     e.preventDefault()
     submit.disabled = true
     error.textContent = ""
-    const problem = await signIn(input.value)
+    const problem = await signIn(email.value.trim(), input.value)
     submit.disabled = false
     if (problem) {
       error.textContent = problem
@@ -508,7 +514,7 @@ function loginForm() {
     form.remove()
     render()
   })
-  requestAnimationFrame(() => input.focus())
+  requestAnimationFrame(() => email.focus())
   return form
 }
 function togglePanel(show: boolean) {

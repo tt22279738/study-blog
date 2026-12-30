@@ -4,5 +4,3 @@ export const firebase = {
   apiKey: "AIzaSyD5ZfzCnm-cgeCtcmiDMnmM9lYYBbss_NY",
   projectId: "word-d92eb",
 }
-// 登入帳號固定用這個假信箱，所以畫面上只需要輸入密碼
-export const ownerEmail = "owner@example.com"

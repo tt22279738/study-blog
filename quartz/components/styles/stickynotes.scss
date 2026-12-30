@@ -509,6 +509,9 @@
   color: var(--dark);
   font: inherit;
 }
+.sn-login input[type="email"] {
+  flex-basis: 100%;
+}
 .sn-error {
   flex-basis: 100%;
   margin: 0;

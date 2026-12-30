@@ -1,6 +1,6 @@
 // 便利貼的雲端存取（Firebase REST API，不載入 SDK）。
 // 寫入先放進這台瀏覽器的「待送出」清單，送成功才拿掉，斷線或關掉分頁都不會弄丟。
-import { firebase, ownerEmail } from "./stickynotes.config"
+import { firebase } from "./stickynotes.config"
 
 export interface Anchor {
   i: number // 第幾個段落
@@ -48,7 +48,7 @@ const valid = (n: Note | null): n is Note =>
 // ---------- 登入 ----------
 export const isOwner = () => !!read<string>(SESSION, "")
 
-export async function signIn(password: string): Promise<string> {
+export async function signIn(email: string, password: string): Promise<string> {
   let res: Response
   try {
     res = await fetch(
@@ -56,7 +56,7 @@ export async function signIn(password: string): Promise<string> {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: ownerEmail, password, returnSecureToken: true }),
+        body: JSON.stringify({ email, password, returnSecureToken: true }),
       },
     )
   } catch {
@@ -66,9 +66,19 @@ export async function signIn(password: string): Promise<string> {
   if (!res.ok) {
     const code: string = data?.error?.message ?? ""
     if (code.startsWith("TOO_MANY_ATTEMPTS")) return "試太多次了，請過一陣子再試"
-    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(code)) return "密碼不對"
+    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(code))
+      return "帳號或密碼不對"
+    if (code.startsWith("INVALID_EMAIL")) return "Email 格式不對"
     return "登入失敗，請稍後再試"
   }
+  // 同一個 Firebase 專案裡還有字卡的其他使用者：試寫一次（不改任何內容），確認這個帳號有權限
+  const probe = await fetch(`${DOC}?key=${firebase.apiKey}&updateMask.fieldPaths=probe`, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer " + data.idToken, "Content-Type": "application/json" },
+    body: "{}",
+  }).catch(() => null)
+  if (probe?.status === 403) return "這個帳號不能編輯便利貼"
+  if (!probe?.ok) return "連不上資料庫，請稍後再試"
   try {
     localStorage.setItem(SESSION, JSON.stringify(data.refreshToken))
   } catch {
