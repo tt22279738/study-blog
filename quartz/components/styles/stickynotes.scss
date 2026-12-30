@@ -193,6 +193,9 @@
 .sn-more {
   margin-left: auto;
 }
+.sn-close:only-child {
+  margin-left: auto;
+}
 .sn-more:hover,
 .sn-close:hover {
   background: rgb(0 0 0 / 10%);
