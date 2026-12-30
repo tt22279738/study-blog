@@ -26,7 +26,7 @@ const COLORS: [string, string][] = [
   ["blue", "藍色"],
   ["green", "綠色"],
 ]
-const SIZE = 38
+const SIZE = 26
 const BLOCKS = "h1, h2, h3, h4, h5, h6, p, li, pre, table, blockquote"
 const ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v10l-6 6H4z"/><path d="M20 14h-6v6"/></svg>'
@@ -148,9 +148,9 @@ function layout() {
     e.style.left = x + "px"
     e.style.top = Math.max(0, Math.min(top, c.height - SIZE)) + "px"
     // 展開的卡片靠近右邊時往左推，不要超出畫面
-    const card = Math.min(260, document.documentElement.clientWidth - 24)
+    const card = Math.min(200, document.documentElement.clientWidth - 24)
     e.style.setProperty("--sn-shift", Math.min(0, maxLeft + SIZE - card - x) + "px")
-    e.classList.toggle("sn-flip", x > maxLeft - 220)
+    e.classList.toggle("sn-flip", x > maxLeft - 185)
   })
 }
 
