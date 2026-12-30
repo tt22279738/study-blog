@@ -1,24 +1,22 @@
 // 文章便利貼。每張便利貼記住「貼在哪個段落、段落裡的哪個高度、橫向比例」，
 // 所以視窗變寬變窄、圖片晚載入時，還是會跟著原本的段落走。
-interface Anchor {
-  i: number // 第幾個段落
-  s: string // 段落開頭的字，文章改過之後用來找回原本的段落
-  f: number // 在段落裡的高度比例（0～1）
-  px: number // 超出段落上下緣的距離
-  x: number // 橫向位置，以文章寬度為 1
-}
-interface Note {
-  id: string
-  slug: string
-  title: string
-  text: string
-  color: string
-  at: Anchor
-  created: number
-}
+// 內容存在雲端（stickynotes.store.ts）：訪客只能看，登入後才能貼、改、移動、刪除。
+import {
+  Anchor,
+  Note,
+  change,
+  isOwner,
+  load,
+  moveOldNotes,
+  oldNotes,
+  refresh,
+  signIn,
+  signOut,
+  start,
+} from "./stickynotes.store"
+
 type Point = { x: number; y: number }
 
-const KEY = "study-blog-sticky-notes"
 const PENDING = "study-blog-sticky-open"
 const COLORS: [string, string][] = [
   ["yellow", "黃色"],
@@ -39,6 +37,7 @@ let bar: HTMLElement | null = null
 let panel: HTMLElement | null = null
 let openId: string | null = null
 let showAll = false
+let failed = false
 let closeMenu: (() => void) | null = null
 let stopPlacing: (() => void) | null = null
 let toastTimer = 0
@@ -60,25 +59,6 @@ function button(cls: string, text: string, onClick: (e: MouseEvent) => void, lab
   return b
 }
 
-// ---------- 存取 ----------
-function load(): Note[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(KEY) ?? "[]")
-    return Array.isArray(list) ? list.filter((n) => n?.id && n.slug && n.at) : []
-  } catch {
-    return []
-  }
-}
-// 每次都先讀最新的再改，開兩個分頁時才不會互相蓋掉
-function change(fn: (list: Note[]) => Note[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(fn(load())))
-    return true
-  } catch {
-    toast("這個瀏覽器不讓網站存資料，便利貼沒有存起來")
-    return false
-  }
-}
 const patch = (id: string, p: Partial<Note>) =>
   change((list) => list.map((n) => (n.id === id ? { ...n, ...p } : n)))
 const here = () => load().filter((n) => n.slug === slug)
@@ -177,7 +157,8 @@ function noteElement(n: Note) {
   card.setAttribute("role", "group")
   card.setAttribute("aria-label", "便利貼內容")
   const head = el("div", "sn-head")
-  for (const [color, label] of COLORS) {
+  const owner = isOwner()
+  for (const [color, label] of owner ? COLORS : []) {
     const dot = button(
       "sn-dot",
       "",
@@ -201,12 +182,11 @@ function noteElement(n: Note) {
     },
     "移動或刪除",
   )
-  head.append(
-    more,
-    button("sn-close", "×", () => closeNote(true), "收合"),
-  )
+  if (owner) head.append(more)
+  head.append(button("sn-close", "×", () => closeNote(true), "收合"))
   const area = el("textarea")
   area.value = n.text
+  area.readOnly = !owner
   area.placeholder = "寫下要複習的重點…"
   area.setAttribute("aria-label", "便利貼文字")
   area.addEventListener("input", () => {
@@ -220,7 +200,7 @@ function noteElement(n: Note) {
   e.append(tab, peek, card)
   e.addEventListener("contextmenu", (ev) => {
     // 在文字框裡保留瀏覽器原本的選單（複製、貼上）
-    if (ev.target === area) return
+    if (ev.target === area || !isOwner()) return
     ev.preventDefault()
     openMenu(n.id, { x: ev.clientX, y: ev.clientY }, tab)
   })
@@ -251,6 +231,7 @@ function closeNote(refocus = false) {
   e?.classList.remove("sn-open")
   // 沒寫字的便利貼不留下來
   if (
+    isOwner() &&
     !load()
       .find((n) => n.id === id)
       ?.text.trim()
@@ -346,6 +327,7 @@ function pickSpot(color: string, start: Point | null, done: (p: Point | null) =>
   stopPlacing = () => finish(null)
 }
 function addNote(start: Point | null) {
+  if (!isOwner()) return
   closeNote()
   togglePanel(false)
   pickSpot("yellow", start, (p) => {
@@ -411,6 +393,7 @@ function renderBar() {
   const all = load()
   const mine = all.filter((n) => n.slug === slug)
   bar.querySelector(".sn-count")!.textContent = String(mine.length)
+  bar.classList.toggle("sn-readonly", !isOwner())
   if (panel.hidden) return
 
   const body = el("div", "sn-list")
@@ -425,8 +408,7 @@ function renderBar() {
         r.addEventListener("click", () => goTo(n.id))
         body.append(r)
       })
-    if (!mine.length)
-      body.append(el("p", "sn-empty", "這篇還沒有便利貼。按「＋」，再點文章裡想記的地方。"))
+    if (!mine.length) body.append(el("p", "sn-empty", emptyText()))
   } else {
     const pages = new Map<string, Note[]>()
     all.forEach((n) => pages.set(n.slug, [...(pages.get(n.slug) ?? []), n]))
@@ -459,7 +441,75 @@ function renderBar() {
   }
   tab(`這篇 ${mine.length}`, false)
   tab(`所有文章 ${all.length}`, true)
-  panel.replaceChildren(tabs, body)
+  // 重畫清單時，正在輸入的密碼框要留著
+  const form = panel.querySelector(".sn-login")
+  panel.replaceChildren(tabs, body, !isOwner() && form ? form : account())
+}
+const emptyText = () =>
+  failed
+    ? "便利貼讀取失敗，請重新整理頁面。"
+    : isOwner()
+      ? "這篇還沒有便利貼。按「＋」，再點文章裡想記的地方。"
+      : "這篇還沒有便利貼。"
+
+// 總覽最下面：訪客看到「登入」，本人看到「登出」和舊便利貼搬家
+function account(): HTMLElement {
+  const foot = el("div", "sn-foot")
+  if (!isOwner()) {
+    foot.append(
+      el("span", "", "唯讀"),
+      button("", "本人登入", () => foot.replaceWith(loginForm())),
+    )
+    return foot
+  }
+  const old = oldNotes().length
+  if (old)
+    foot.append(
+      el("span", "", `這台瀏覽器有 ${old} 張舊便利貼，搬上雲端後訪客也看得到。`),
+      button("", "搬上雲端", () => {
+        moveOldNotes()
+        render()
+      }),
+    )
+  foot.append(
+    el("span", "", "已登入"),
+    button("", "登出", () => {
+      closeNote()
+      signOut()
+      render()
+    }),
+  )
+  return foot
+}
+function loginForm() {
+  const form = el("form", "sn-login")
+  const input = el("input")
+  input.type = "password"
+  input.required = true
+  input.autocomplete = "current-password"
+  input.placeholder = "密碼"
+  input.setAttribute("aria-label", "便利貼密碼")
+  const submit = el("button", "", "登入")
+  submit.type = "submit"
+  const error = el("p", "sn-error")
+  error.setAttribute("role", "alert")
+  form.append(input, submit, error)
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault()
+    submit.disabled = true
+    error.textContent = ""
+    const problem = await signIn(input.value)
+    submit.disabled = false
+    if (problem) {
+      error.textContent = problem
+      input.select()
+      return
+    }
+    form.remove()
+    render()
+  })
+  requestAnimationFrame(() => input.focus())
+  return form
 }
 function togglePanel(show: boolean) {
   if (!panel || !bar) return
@@ -540,13 +590,23 @@ function setup() {
   ro.observe(center)
   window.addCleanup(() => ro.disconnect())
 
-  const pending = sessionStorage.getItem(PENDING)
-  if (pending) {
+  const mine = layer
+  void refresh(60000).then((ok) => {
+    if (layer !== mine) return // 讀完之前已經換頁
+    failed = !ok
+    update()
+    const pending = sessionStorage.getItem(PENDING)
     sessionStorage.removeItem(PENDING)
-    if (noteEl(pending)) requestAnimationFrame(() => goTo(pending))
-  }
+    if (pending) goTo(pending)
+  })
+}
+// 雲端內容有更新就重畫；便利貼開著或正在選位置時先不動，免得打斷
+function update() {
+  if (openId || stopPlacing || closeMenu) renderBar()
+  else render()
 }
 
+start(toast, update)
 document.addEventListener("nav", setup)
 document.addEventListener("prenav", teardown)
 // 點便利貼以外的地方就收合
@@ -571,7 +631,3 @@ document.addEventListener(
   },
   true,
 )
-// 另一個分頁改了便利貼就跟著更新；正在寫字時先不動，免得打斷
-window.addEventListener("storage", (e) => {
-  if (e.key === KEY && !openId) render()
-})

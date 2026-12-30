@@ -465,6 +465,67 @@
   color: var(--darkgray);
 }
 
+// 總覽最下面的登入區
+.sn-foot,
+.sn-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.5rem;
+  margin-top: 0.3rem;
+  padding: 0.4rem 0.4rem 0.1rem;
+  border-top: 1px solid var(--lightgray);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--darkgray);
+}
+.sn-foot button,
+.sn-login button {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 4px;
+  background: none;
+  color: var(--dark);
+  font: inherit;
+  cursor: pointer;
+}
+.sn-foot button:hover,
+.sn-login button:hover {
+  color: var(--secondary);
+  border-color: var(--secondary);
+}
+.sn-login input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--gray);
+  border-radius: 4px;
+  background: var(--light);
+  color: var(--dark);
+  font: inherit;
+}
+.sn-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #c8323c;
+}
+:root[saved-theme="dark"] .sn-error {
+  color: #ff8b90;
+}
+.sn-error:empty {
+  display: none;
+}
+
+// 訪客：沒有「＋」
+.sn-readonly .sn-add {
+  display: none;
+}
+.sn-readonly .sn-overview {
+  border-radius: 6px;
+}
+
 @media (max-width: 800px) {
   .sn-bar {
     margin-bottom: 0.8rem;
@@ -489,7 +550,8 @@
   .sn-add {
     height: 34px;
   }
-  .sn-card textarea {
+  .sn-card textarea,
+  .sn-login input {
     font-size: 16px;
   }
 }
