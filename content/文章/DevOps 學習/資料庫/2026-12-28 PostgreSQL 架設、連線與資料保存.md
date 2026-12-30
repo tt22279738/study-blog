@@ -374,6 +374,16 @@ docker compose exec cxcxc-db psql -U postgres -d reviews -c "SELECT count(*) FRO
 
 下一篇是 [[2026-12-28 PostgreSQL 應用程式帳號與權限|應用程式帳號與權限]]：現在用的是管理帳號 `postgres`，什麼都能做，接下來要給應用程式一個只能查詢、新增、修改的專用帳號。
 
+## 觀念問答
+
+**Q：PostgreSQL 的架構圖在講什麼？**
+
+資料放在容器外的 volume，容器刪掉資料還在。密碼放 `.env`，不進 Git。pgAdmin 是操作畫面，exporter 把狀態交給 Prometheus。
+
+**Q：`BEGIN` 這些指令是做什麼的？**
+
+`BEGIN` 開始一個交易，接下來的修改先不算數。`COMMIT` 是確定存起來，`ROLLBACK` 是全部反悔。
+
 ## 延伸閱讀
 
 - [[2026-12-18 Dockerfile 與 compose 語法|Dockerfile 與 compose 語法]]

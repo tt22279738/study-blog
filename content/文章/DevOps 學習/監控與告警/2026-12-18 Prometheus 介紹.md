@@ -87,6 +87,24 @@ flowchart LR
 
 checker 是「有人一直問：你還活著嗎？」，Prometheus 是「有人一直記錄你的各種數字，還會在不對勁時主動喊人」。
 
+## 觀念問答
+
+**Q：Prometheus 是什麼？**
+
+定時去各個目標抓數字的監控工具。數字按時間存起來，可以用 PromQL 查詢，也能設規則，再由 Alertmanager 發通知。
+
+**Q：監控告警的架構怎麼看？**
+
+網站的狀態由 exporter 轉成數字，Prometheus 每 5 秒抓一次。告警依序是 Inactive、Pending、Firing，中間等一段時間是為了避免誤報。
+
+**Q：為什麼老師說 Prometheus 都用設定檔做監控？**
+
+因為設定檔可以放進 Git、可以重現、可以自動部署。`prometheus.yml` 寫抓誰，規則檔寫什麼情況要告警，`alertmanager.yml` 寫通知誰。看圖表交給 Grafana。
+
+**Q：想監控新東西，只要改設定檔嗎？**
+
+對方已經有 `/metrics` 的話，改設定檔再重新載入就好。沒有的話要先裝 exporter。exporter 負責提供數字，設定檔負責去哪裡抓、怎麼判斷。
+
 ## 延伸閱讀
 
 - [[2026-12-18 Dockerfile 與 compose 語法|Dockerfile 與 compose 語法]]：5-3 用服務名字互找、checker 的 200 → 000

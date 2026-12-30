@@ -127,6 +127,18 @@ Resources:
 - 描述是 Course site foundation (S3 + VPC)，建立時間 2026-12-24 17:32:28。
 - Template studio 畫布上 10 項資源都在，連線和架構圖一致。
 
+## 觀念問答
+
+**Q：CloudFormation 是什麼？**
+
+把要建的 AWS 資源寫成檔案，由 AWS 照著建。好處是可以重複建、可以放進 Git、不怕漏步驟。
+
+**Q：一個功能一個 yaml，還是全部放一個檔？**
+
+看「多久改一次」和「誰負責」來拆，例如網路、資料、應用、監控各一份，再用 Export 和 `ImportValue` 傳值。小練習放一個檔就好。
+
+這個拆法和 [AWS 官方建議](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html)一致。另外，一份範本[最多 500 個資源](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html)。
+
 ## 延伸閱讀
 
 - [[文章/AWS/2026-12-24 CloudFormation 變更集與漂移偵測|下一篇：變更集與漂移偵測]]

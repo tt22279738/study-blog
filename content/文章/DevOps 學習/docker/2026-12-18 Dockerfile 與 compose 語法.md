@@ -247,6 +247,28 @@ docker compose -f compose.cxcxc.yaml down   # 停止並移除兩個容器，連 
 | 服務名字 | 同一份 compose 裡的服務，用名字互相連線 |
 | `localhost` | 在容器裡指的是**自己**，不是主機、也不是別的容器 |
 
+## 觀念問答
+
+**Q：自己的 Dockerfile 和 Quartz 附的差在哪？**
+
+Quartz 版用 Node 即時產生網頁，適合開發。自己寫的先建好網頁，再交給 nginx 提供，適合上線。
+
+**Q：Compose 是什麼？**
+
+Dockerfile 像一道菜的食譜，Compose 像整桌的菜單，把一長串 `docker run` 寫成一個檔案。
+
+**Q：多個容器怎麼互相找到對方？**
+
+放在同一個 network，用服務名稱當網址。容器裡的 localhost 指的是容器自己，不是別的容器。
+
+**Q：`depends_on`、`build`、`image`、`volumes` 各是什麼？**
+
+`depends_on` 決定啟動順序，`build` 是自己建，`image` 是用現成的，`volumes` 把資料或資料夾掛進容器。
+
+**Q：為什麼還要另一個 compose 檔？**
+
+一個給平常寫作用，一個用來演練上線的樣子，用 `-f` 指定要跑哪一個。
+
 ## 延伸閱讀
 
 - [[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]]

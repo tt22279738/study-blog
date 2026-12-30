@@ -173,6 +173,26 @@ Execution Time: 321.244 ms
 
 下一個單元是 4-2：索引不是免費的，會占空間、拖慢寫入，要看代價是多少，以及怎麼在網站不停的情況下加索引。
 
+## 觀念問答
+
+**Q：單元 4-1 在做什麼？**
+
+查詢很慢，先用 `EXPLAIN ANALYZE` 看，發現是整張表從頭掃。依查詢條件加上索引後再量一次，確認真的變快。
+
+**Q：為什麼每次都要 `ANALYZE`？**
+
+資料庫靠統計資料決定怎麼查。大量匯入或還原後，統計還沒更新，容易選錯方法，所以手動跑一次。平常 autovacuum 會自動做。
+
+補充：PostgreSQL 18 的 `pg_dump` 可以加 `--statistics` 把統計資料一起備份，但[預設不會](https://www.postgresql.org/docs/18/app-pgdump.html)。官方也說還原後再跑一次 `ANALYZE` 仍然有幫助。
+
+**Q：`ANALYZE` 和 `EXPLAIN ANALYZE` 一樣嗎？**
+
+不一樣。前者是更新統計資料，後者是真的執行一次查詢，告訴你每一步花多久。
+
+**Q：PostgreSQL 的 optimize 是什麼？**
+
+PostgreSQL 沒有 `OPTIMIZE` 指令，那是 MySQL 的。這裡指的是一整套做法：加索引、更新統計、看查詢計畫、清掉沒用的索引。功能最接近的指令是 `VACUUM`。
+
 ## 延伸閱讀
 
 - [[2026-12-28 PostgreSQL 應用程式帳號與權限|上一篇：應用程式帳號與權限]]

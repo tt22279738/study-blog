@@ -118,6 +118,16 @@ docker run -d -p 8080:80 <帳號>/study-blog:latest  # -d 背景執行，-p 主�
 
 `git push` → GitHub 觸發 Actions → 測試、建置 → 推上 Docker Hub → 主機 `docker pull`、`docker run` → 瀏覽器看到部落格
 
+## 觀念問答
+
+**Q：CI/CD 和手動做有什麼不同？**
+
+做的事一樣，差在誰來做。設定好之後，每次 push 都由 GitHub Actions 自動測試、打包、發布，帳號密碼放在 Secrets。
+
+**Q：`docker.yml` 在寫什麼？**
+
+依序是觸發條件、下載程式碼、測試、登入、建置並推送。`uses` 是用別人寫好的動作，`run` 是自己打指令。映像檔會貼上 latest 和 commit 編號兩種標籤。
+
 ## 延伸閱讀
 
 - [[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]]：手動 build、tag、push 的版本
