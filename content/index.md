@@ -15,7 +15,7 @@ date: 2026-12-14
 - **11/9–12** Shell Script｜變數、判斷與迴圈、函式、常用指令：[[文章/Linux/Shell Script/index|Shell Script]]、[[2026-12-19 Shell Script 作業 2-1|作業]]
 - **12/7–11** 資安網路技術｜路由、OSPF、ACL、NAT：[[文章/資安網路技術/路由基礎|路由基礎]]、[[文章/資安網路技術/OSPF|OSPF]]、[[文章/資安網路技術/ACL|ACL]]、[[文章/資安網路技術/NAT|NAT]]
 - **12/14–18** DevOps｜架部落格、Git、branch 與 PR、CI/CD、Docker、compose、Prometheus 監控：[[2026-12-18 DevOps 課程總覽|課程總覽]]、[[文章/DevOps 學習/blog架設觀念/index|部落格與 Git]]、[[文章/DevOps 學習/docker/index|Docker]]、[[文章/DevOps 學習/監控與告警/index|監控與告警]]
-- **12/17 起** Amazon AWS｜新版專案帳號、Codespaces 與 Docker、S3、VPC 與安全群組、EC2、CloudWatch 監控、CloudTrail、CloudFormation：[[文章/AWS/index|AWS]]
+- **12/17 起** Amazon AWS｜新版專案帳號、Codespaces 與 Docker、S3、VPC 與安全群組、EC2、CloudWatch 監控、CloudTrail、CloudFormation、RDS：[[文章/AWS/index|AWS]]、[[文章/AWS/RDS/index|RDS]]
 - **12/28** 資安檢查｜Trivy 掃描映像檔、專案資料夾、Dockerfile：[[2026-12-28 Trivy 上線前資安檢查|Trivy 上線前資安檢查]]
 - **12/28** 多人協作｜用看板和 AI agent 分工，把網站放上 EC2：[[2026-12-28 多人協作紀錄|多人協作紀錄]]
 - **12/28 起** 資料庫｜PostgreSQL 架設、連線、資料保存、帳號權限、索引、備份還原、鎖定排查、查詢統計：[[文章/DevOps 學習/資料庫/index|資料庫]]
