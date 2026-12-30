@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搶救資料庫</title>
+<meta name="claude:search" content="搶救資料庫 is a browser puzzle game in Traditional Chinese about database backup and recovery. The player drags a lifeguard elephant along a river of time to choose a point-in-time restore, then orders recovery steps and swaps database names between two islands. Eight levels with stars, a bright sea scene, and an explanation for every failure. Also: AWS RDS quiz, PostgreSQL backup and restore practice, PITR simulator, study game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#6fd0e3,#0e4154);--ink:light-dark(#0f2b3a,#eaf6f8);--mut:light-dark(#48606c,#a9c3cb);--bg:light-dark(#fff,#12262f);--track:light-dark(#e6f4f7,#1f3b47);--pick:light-dark(#0f2b3a,#eaf6f8);--onpick:light-dark(#fff,#12262f);--red:#d63a22;--red2:#9c2412;--link:light-dark(#0a6480,#7fd6ea);--good:light-dark(#0f6b4a,#7fe0b4);--bad:light-dark(#b52a14,#ffab9b);--goodbg:light-dark(#e2f7ee,#174236);--badbg:light-dark(#ffece8,#4a231f);--tipbg:light-dark(#fff3c9,#443a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#app{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "s" "m" "a"}
+header{grid-area:h;padding:6px 14px 0}
+.top{display:flex;align-items:center;gap:10px;min-height:40px}
+h1{font-size:21px;line-height:1.1;font-weight:900;margin:0;flex:1}
+#score{font-weight:700;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:480px;margin:auto}
+nav button{background:none;border:0;padding:4px 0 0;height:52px;color:var(--ink);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+nav i{display:grid;place-items:center;width:32px;height:32px;margin:auto;border-radius:50%;background:light-dark(#b7e8f1,#1d5a70);font-style:normal}
+nav .done i{background:var(--bg)}
+nav [aria-current] i{background:var(--red);color:#fff;box-shadow:0 0 0 3px var(--bg)}
+nav s{display:flex;justify-content:center;gap:3px;margin-top:6px;text-decoration:none}
+nav s b{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.25}nav s .on{opacity:1}
+.stage{grid-area:s;overflow:hidden}
+#sv{display:block;width:100%;height:min(31dvh,72vw)}
+#cap{background:#0f2b3a;color:#fff;font-size:15px;line-height:1.45;padding:6px 16px;min-height:56px;display:flex;align-items:center;gap:10px}
+#cap span{overflow-wrap:anywhere}
+#cap b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#3b5866}
+#cap .g{background:#12805a}#cap .b{background:var(--red)}
+main{grid-area:m;overflow-y:auto;background:var(--bg);padding:14px 16px 20px;overscroll-behavior:contain}
+h2{font-size:22px;line-height:1.25;font-weight:900;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 8px;max-width:40em}
+#br{color:var(--mut)}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend{font-weight:700;padding:0;margin-bottom:6px;font-size:15px}
+button{font-family:inherit}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--track)}
+label{position:relative;display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 6px;border-radius:10px;font-size:15px;line-height:1.3;cursor:pointer}
+label input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+label:has(:checked){background:var(--pick);color:var(--onpick);font-weight:700}
+label:has(:focus-visible),button:focus-visible,a:focus-visible,summary:focus-visible,#tm:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.log{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#0f2b3a;color:#e6f7fb;font:14px/1.5 ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace;list-style:none;overflow-wrap:anywhere}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.now output{font-size:32px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+#tm{appearance:none;display:block;width:100%;height:44px;margin:4px 0;background:none;cursor:pointer;touch-action:pan-y}
+#tm::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--sea)}
+#tm::-moz-range-track{height:12px;border-radius:6px;background:var(--sea)}
+#tm::-webkit-slider-thumb{appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:#fff;border:8px solid var(--red)}
+#tm::-moz-range-thumb{box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:#fff;border:8px solid var(--red)}
+.nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nudge button{min-height:44px;border:0;border-radius:10px;background:var(--track);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.cards{display:grid;gap:8px}
+.cards button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border:0;border-radius:14px;background:var(--track);color:var(--ink);font-size:16px;line-height:1.35;cursor:pointer}
+.cards i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);font-style:normal;font-weight:900}
+.cards [aria-pressed=true]{background:var(--pick);color:var(--onpick)}
+.cards [aria-pressed=true] i{background:var(--red);border:0;color:#fff}
+.cards small{color:inherit;opacity:.85;overflow-wrap:anywhere}
+.card{border-radius:16px;padding:14px 16px;margin-bottom:16px}.card p:last-child{margin:0}
+.fail{background:var(--badbg)}.fail h3{color:var(--bad)}.win{background:var(--goodbg)}.win h3{color:var(--good)}.tip{background:var(--tipbg)}
+.star{font-size:30px;line-height:1.1;letter-spacing:4px;color:var(--good)}
+.big{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 10px}.big div{font-size:14px}.big b{display:block;font-size:28px;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums}
+#ts{margin:22px 0 0;padding:0;list-style:none}
+#ts li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:7px 0;font-size:15px}
+#ts li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--track);font-size:13px}
+#ts .g{background:var(--goodbg);color:var(--good)}#ts .b{background:var(--badbg);color:var(--bad)}
+small{font-size:14px;color:var(--mut);display:block}
+summary{cursor:pointer;color:var(--link);font-weight:700;min-height:44px;display:flex;align-items:center;font-size:14px}
+.act{grid-area:a;display:flex;gap:8px;padding:8px 14px 10px;background:var(--bg);border-top:1px solid var(--track)}
+.act button{font-size:16px;font-weight:700;color:var(--ink);background:var(--track);border:0;border-radius:14px;min-height:50px;padding:0 16px;cursor:pointer}
+.act #go{flex:1;background:var(--red);color:#fff;font-size:19px;font-weight:900;box-shadow:inset 0 -4px var(--red2)}
+.act #go:active{box-shadow:none;transform:translateY(2px)}
+button:disabled,input:disabled{cursor:default}.cards button:disabled,.nudge button:disabled{opacity:.6}
+svg text{font-family:inherit;font-weight:700}
+#hero,#roamer{transition:transform .8s ease-in-out}
+#hero.drag{transition:none}
+@media(prefers-reduced-motion:reduce){#hero,#roamer{transition:none}}
+@media(min-width:820px){
+html,body,#app{height:auto}#app{max-width:1240px;margin:auto;padding:14px 24px 28px;column-gap:24px;grid-template:auto auto auto 1fr/minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"h h" "s m" "s a" "s .";min-height:100%}
+header{display:flex;align-items:center;gap:24px;padding:0 0 12px}.top{flex:1}h1{font-size:36px;flex:none;margin-right:12px}nav{width:460px;margin:0}
+.stage{overflow:visible}.pin{position:sticky;top:14px;border-radius:20px;overflow:hidden}#sv{height:auto;aspect-ratio:390/288}#cap{font-size:17px;min-height:64px}
+main{overflow:visible;border-radius:20px 20px 0 0;padding:22px 24px 12px}.act{border-radius:0 0 20px 20px;padding:12px 24px 22px;border:0;position:sticky;bottom:0}h2{font-size:28px}}
+</style><script src="../games-blog.js" data-article="../../文章/小遊戲/2026-12-30-搶救資料庫"></script></head><body>
+<div id="app">
+<header><div class="top"><h1>搶救資料庫</h1><span id="score"></span></div><nav id="nav" aria-label="關卡"></nav></header>
+<section class="stage"><div class="pin"><svg id="sv" viewBox="0 0 390 288" role="img" aria-label="搶救場景"></svg><div id="cap" aria-live="polite"></div></div></section>
+<main id="sh"><div id="rs"></div><h2 id="ti"></h2><p id="br"></p><div id="ct"></div><ul id="ts"></ul></main>
+<div class="act"><button id="hi">提示</button><button id="re">重設</button><button id="go"></button></div>
+</div>
+<script>
+// 搶救資料庫：關卡與規則（不碰畫面，test.js 會窮舉檢查）
+const S = (h, m, s = 0) => h * 3600 + m * 60 + s;
+const p2 = n => String(n).padStart(2, '0');
+const clock = t => `${p2(Math.floor(t / 3600))}:${p2(Math.floor(t / 60) % 60)}:${p2(t % 60)}`;
+const num = n => n.toLocaleString('en-US');
+const NAME = 'reviews-db', NEW = 'reviews-db-restored', OLD = 'reviews-db-old';
+
+const LEVELS = [
+{ name: '回到出事前', kind: 'time', brief: '有人對 reviews 執行了 DROP TABLE，整張評論表不見了。拖動時間，選一個還原點，把表和晚到的 3 筆評論都救回來。',
+  T: { from: S(16, 0), to: S(16, 10), init: S(16, 8), base: 1000001, adds: [[S(16, 2, 40), 3]], bad: S(16, 6, 1), sql: 'DROP TABLE reviews;', kind: 'drop', latest: S(16, 10) },
+  hint: '還原點要在瀑布的左邊，而且要在寫著 +3 的小船右邊。',
+  learn: '時間點還原會回到你選的那一秒。選太早，後來的資料還沒進來；選太晚，資料已經被刪了。',
+  more: '還原會另外開一座新資料庫，原本那座不會被改。所以選錯了可以再還原一次。' },
+{ name: '一筆都不能少', kind: 'time', brief: '這次出事前幾秒還有人在留言。看紀錄裡的時間，選出剛剛好的那一段。',
+  T: { from: S(10, 20), to: S(10, 30), init: S(10, 20, 30), base: 1000000, adds: [[S(10, 21, 12), 2], [S(10, 22, 25), 1], [S(10, 24, 9), 5]], bad: S(10, 24, 17), sql: 'DROP TABLE reviews;', kind: 'drop', latest: S(10, 30) },
+  log: ['10:21:12  INSERT 2 筆', '10:22:25  INSERT 1 筆', '10:24:09  INSERT 5 筆', '10:24:17  DROP TABLE reviews;'],
+  hint: '最後一次寫入是 10:24:09，刪表是 10:24:17。選在這兩個時間中間。',
+  learn: '先從紀錄找到「最後一筆好資料」和「出事」的時間，再選中間。差幾秒就差好幾筆。',
+  more: '不要選出事的那一秒。同一秒裡誰先誰後，光看秒數分不出來，往前退一兩秒比較安全。' },
+{ name: '時區陷阱', kind: 'time', brief: '有人執行 DELETE 忘了寫 WHERE，評論全部清空。資料庫紀錄用的是 UTC，還原畫面用的是台灣時間（UTC+8）。',
+  T: { from: S(2, 0), to: S(12, 0), init: S(2, 41, 40), base: 1000000, adds: [[S(5, 0), 40], [S(7, 30), 60], [S(9, 15), 18], [S(10, 41, 30), 2]], bad: S(10, 41, 52), sql: 'DELETE FROM reviews;', kind: 'delete', latest: S(12, 0), utc: true, fog: true },
+  log: ['時間都是 UTC', '02:41:30  INSERT 2 筆', '02:41:52  DELETE FROM reviews;'],
+  hint: '台灣時間是 UTC 加 8 小時，所以 02:41:52 UTC 是台灣的 10:41:52。',
+  learn: '紀錄常用 UTC，RDS 主控台顯示你當地的時間。照抄數字會差 8 小時，少掉一整個早上的資料。',
+  more: 'DELETE 忘了 WHERE，表還在、筆數變 0，不會出現「表不存在」的錯誤，更容易晚發現。' },
+{ name: '太新的還原不到', kind: 'time', brief: '現在是 14:32:00，一分鐘前剛有人刪表。RDS 目前最晚只能還原到 14:27:30。要馬上還原，還是等一下？',
+  T: { from: S(14, 20), to: S(14, 36), init: S(14, 22), base: 1000000, adds: [[S(14, 26), 4], [S(14, 29, 20), 6], [S(14, 30, 48), 2]], bad: S(14, 31, 5), sql: 'DROP TABLE reviews;', kind: 'drop' },
+  ctl: [['wait', '什麼時候按下還原', [['now', '現在就還原（14:32）'], ['wait', '等 5 分鐘（14:37）']], 'now']],
+  latest: s => s.wait === 'wait' ? S(14, 32, 30) : S(14, 27, 30),
+  log: ['14:26:00  INSERT 4 筆', '14:29:20  INSERT 6 筆', '14:30:48  INSERT 2 筆', '14:31:05  DROP TABLE reviews;'],
+  hint: '等 5 分鐘後，最晚可還原時間會走到 14:32:30，就蓋得到出事前那一刻。',
+  learn: 'RDS 每 5 分鐘上傳一次交易紀錄，所以「最晚可還原時間」通常落後現在 5 分鐘左右。',
+  more: '等 5 分鐘，換回 8 筆評論。原本那座已經壞了，多等不會讓資料變更糟。能接受掉多少資料叫 RPO。' },
+{ name: '哪一招才有用', kind: 'tool', brief: '四種狀況，要用四種不同的方法。這座資料庫的自動備份保留 7 天，另外每個月 1 號會拍一份手動快照。',
+  ctl: ['az', 'bad', 'old', 'read'].map((k, i) => [k, ['可用區停電，網站要自動恢復', '20 分鐘前 UPDATE 忘了寫 WHERE', '要查兩個月前 1 號的資料', '報表查詢太多，主資料庫忙不過來'][i], [['maz', 'Multi-AZ'], ['rep', '唯讀副本'], ['pit', '時間點還原'], ['snap', '手動快照']], 'maz']),
+  hint: 'Multi-AZ 防機器壞，唯讀副本分擔查詢，時間點還原救誤刪，手動快照留得最久。',
+  learn: '高可用不能代替備份：誤刪資料時，待命的那座也會同步被改掉。',
+  more: '自動備份最多保留 35 天。要留更久，就靠手動快照，它會一直在，直到你刪掉。' },
+{ name: '換一座全新的', kind: 'steps', brief: '主機整台壞了，只剩兩個備份檔：globals.sql（帳號）和 reviews.dump（資料和權限）。照順序點步驟，在全新的資料庫救回來。',
+  cards: [['data', '還原資料', 'pg_restore -C reviews.dump'], ['app', '用應用程式帳號核對', 'psql -U cxcxc_app'], ['ana', '重新統計', 'ANALYZE reviews;'], ['role', '還原帳號', 'psql -f globals.sql'], ['git', '把 globals.sql 放進 Git', 'git add globals.sql'], ['pg', '用管理帳號核對', 'psql -U postgres']],
+  hint: '資料備份裡有給 cxcxc_app 的權限，所以這個帳號要先存在。',
+  learn: '順序是帳號、資料、ANALYZE，最後用應用程式帳號核對。',
+  more: 'pg_dump 只備份一個資料庫，帳號屬於整座伺服器，要另外用 pg_dumpall --globals-only 備份。' },
+{ name: '改名切換', kind: 'steps', brief: `資料已經還原到 ${NEW}，但網站還連著 ${NAME}。不改網站設定，讓網站用到救回來的資料。`,
+  cards: [['new', '還原的那座改名', `${NEW} → ${NAME}`], ['del', '刪掉原本那座', '不留最後快照'], ['chk', '核對還原的筆數', 'SELECT count(*)'], ['cfg', '改網站的連線位址', `連到 ${NEW}`], ['old', '原本那座改名', `${NAME} → ${OLD}`]],
+  hint: '同一個名字不能有兩座。先把名字讓出來，另一座才能改過去。',
+  learn: '連線位址跟著資料庫的名字走。兩座交換名字，網站不用改設定就連到新的那座。',
+  more: '改名後位址要過一陣子才會生效，網站也要重新連線。原本那座先留著，確認沒問題再刪。' },
+{ name: '完整搶救', kind: 'steps', brief: '最後一關，全部一起來。台灣時間 14:40，發現評論被清空，而且之後又進來 3 筆新評論。選還原點、選安全群組，再排好切換步驟。',
+  T: { from: S(6, 0), to: S(15, 0), init: S(6, 18, 40), base: 1000000, adds: [[S(9, 0), 70], [S(12, 0), 45], [S(14, 18, 31), 4]], bad: S(14, 18, 44), sql: 'DELETE FROM reviews;', kind: 'delete', latest: S(14, 35), utc: true, fog: true },
+  log: ['時間都是 UTC', '06:18:31  INSERT 4 筆', '06:18:44  DELETE FROM reviews;', '06:25:10  INSERT 3 筆（事故後）'],
+  ctl: [['sg', '新資料庫的安全群組', [['def', 'default（預設）'], ['app', '和原本那座相同']], 'def']],
+  cards: [['old', '原本那座改名', `${NAME} → ${OLD}`], ['open', '重新開放寫入', '關掉維護頁'], ['copy', '補回事故後的新評論', '從原本那座複製到還原的那座'], ['del', '刪掉原本那座', '不留最後快照'], ['stop', '停止寫入', '網站掛上維護頁'], ['new', '還原的那座改名', `${NEW} → ${NAME}`]],
+  hint: '紀錄時間要加 8 小時。先停止寫入，再補新評論，換好名字才重新開放。',
+  learn: '時間點還原救不到事故之後的新資料。先停止寫入，從原本那座補過來，再切換。',
+  more: '還原時沒有指定安全群組，新的那座可能不讓網站連進來。參數群組也會變回預設，切換前都要檢查。' }
+];
+
+const start = l => { const s = { steps: [] }; if (l.T) s.t = l.T.init; for (const [k, , , d] of l.ctl || []) s[k] = d; return s; };
+const latest = (l, s) => l.latest ? l.latest(s) : l.T.latest;
+const total = T => T.base + T.adds.reduce((a, x) => a + x[1], 0);
+
+// 還原到 t 那一秒，資料長什麼樣子
+function restore(l, s) {
+  const T = l.T, all = total(T);
+  if (s.t > latest(l, s)) return { err: 'late', table: false, rows: 0, all };
+  if (s.t >= T.bad) return { err: 'after', table: T.kind === 'delete', rows: 0, all };
+  const rows = T.base + T.adds.filter(a => a[0] <= s.t).reduce((a, x) => a + x[1], 0);
+  return { err: rows < all ? 'early' : null, table: true, rows, all };
+}
+function timeWhy(l, s, r) {
+  const T = l.T, last = T.adds.at(-1), log = l.log ? '看紀錄裡最後一次 INSERT 和出事的時間，選在中間。' : '看河上寫著筆數的小船和瀑布，選在它們中間。';
+  if (r.err === 'late') return [`最晚可還原時間是 ${clock(latest(l, s))}，你選了 ${clock(s.t)}。那一段的交易紀錄還沒上傳，RDS 沒有東西可以還原。`, l.latest ? '先看最晚可還原時間有沒有蓋到出事前那一刻，不夠就等一下。' : '選早一點的時間。'];
+  if (r.err === 'after') return [`${clock(T.bad)} 就執行了 ${T.sql}，你選的 ${clock(s.t)} ${s.t === T.bad ? '剛好是出事那一秒' : '在它之後'}。還原會照著紀錄重播，連刪除也一起重播了。`, `往前移到 ${T.fog ? '出事的時間' : clock(T.bad)} 之前。${log}`];
+  const miss = T.adds.filter(a => a[0] > s.t);
+  if (T.utc && T.bad - s.t > 3600 * 7) return [`紀錄的時間是 UTC，還原畫面是台灣時間。你選的 ${clock(s.t)} 是台灣的清晨，比出事早了約 ${Math.round((T.bad - s.t) / 3600)} 小時，後面進來的 ${r.all - r.rows} 筆都還沒發生。`, '把紀錄的時間加 8 小時再選。'];
+  return [`你選的時間太早，後面還有 ${miss.length} 次寫入，共 ${r.all - r.rows} 筆，那時候還沒進來。`, l.latest && s.wait === 'now' && last[0] > latest(l, s) ? '現在最晚只能還原到 14:27:30，後面的評論救不到。想想要不要等一下。' : '往後移一點。' + log];
+}
+const TOOL = {
+  az: ['maz', { rep: '唯讀副本平常只負責讀。主資料庫壞了，要有人把它升級成主資料庫，不會自動接手。', pit: '時間點還原要另外開一座，要等，還要自己切換過去，不是自動恢復。', snap: '每月 1 號的快照太舊了，而且要自己還原和切換。' }, '想想哪一種平常就有一座同步的待命資料庫。'],
+  bad: ['pit', { maz: '待命的那座會同步跟著改，錯的 UPDATE 也一起同步過去了。', rep: '唯讀副本也會跟著主資料庫改，很快就一樣是錯的。', snap: '手動快照是 1 號拍的，這幾天的新資料都會不見。' }, '想想哪一種可以回到 20 分鐘前。'],
+  old: ['snap', { maz: '待命的那座只有現在的資料，沒有兩個月前的樣子。', rep: '唯讀副本跟著現在的資料走，沒有以前的版本。', pit: '自動備份只保留 7 天，兩個月前已經超過了。' }, '看看哪一種備份不會因為過期被清掉。'],
+  read: ['rep', { maz: '這種待命的資料庫平常不接查詢，只等主資料庫壞掉，幫不上忙。', pit: '還原出來的是停在某一刻的另一座，資料不會更新，每次跑報表都要重做一次。', snap: '快照是備份檔，要先還原才能查，也不會跟著更新。' }, '想想哪一種可以把「讀」分出去。']
+};
+
+function judge(l, s) {
+  const steps = [], tests = [];
+  const say = (msg, ok = true, view) => steps.push({ msg, ok, view });
+  const test = (n, pass, got, why = []) => tests.push({ n, pass: !!pass, got, why });
+  if (l.kind === 'time') {
+    const T = l.T, r = restore(l, s);
+    if (r.err === 'late') say(`RDS 拒絕了：最晚只能還原到 ${clock(latest(l, s))}。`, false, 'go');
+    else {
+      say(`開一座新資料庫，把紀錄重播到 ${clock(s.t)}。`, true, 'go');
+      r.err === 'after' ? say(T.kind === 'drop' ? 'ERROR: relation "reviews" does not exist' : 'SELECT count(*)：0 筆', false) : say(`SELECT count(*)：${num(r.rows)} 筆`, !r.err);
+    }
+    const w = r.err ? timeWhy(l, s, r) : [];
+    test('評論表有救回來', r.table && r.rows > 0, r.err === 'late' ? '沒有還原成功' : r.rows ? '表在，資料也在' : r.table ? '表在，但是空的' : '表不存在', w);
+    test(`${num(r.all)} 筆一筆都不少`, r.rows === r.all, r.rows ? `救回 ${num(r.rows)} 筆，少 ${r.all - r.rows} 筆` : '一筆都沒有', w);
+    return { steps, tests, saved: r.rows, lost: r.all - r.rows };
+  }
+  if (l.kind === 'tool') {
+    for (const [k, n, o] of l.ctl) {
+      const [ans, bad, look] = TOOL[k], ok = s[k] === ans, t = o.find(x => x[0] === s[k])[1];
+      say(`${n}：${t}`, ok, k); test(n, ok, `${t}${ok ? '，有用' : '，沒用'}`, ok ? [] : [bad[s[k]], look]);
+    }
+    return { steps, tests };
+  }
+  if (!s.steps.length) { say('還沒有排任何步驟。', false); }
+  return (l.cards.some(c => c[0] === 'role') ? fresh : swap)(l, s, { steps, tests, say, test });
+}
+
+// 第 6 關：全新的資料庫
+function fresh(l, s, { steps, tests, say, test }) {
+  const v = { role: false, data: false, grant: false, stat: false, app: false }, snap = () => ({ ...v });
+  let leak = false, appTry = null;
+  for (const c of s.steps) {
+    if (c === 'role') { v.role = true; say('帳號 cxcxc_app 建立好了。postgres 已經存在的錯誤是正常的。', true, snap()); }
+    if (c === 'data') { v.data = true; v.grant = v.role; v.role ? say('1,000,006 筆評論和權限都放回來了。', true, snap()) : say('ERROR: role "cxcxc_app" does not exist。資料進來了，權限沒有給成功。', false, snap()); }
+    if (c === 'ana') { if (v.data) v.stat = true; say(v.data ? '統計完成，資料庫重新認識這張表了。' : 'ERROR: database "reviews" does not exist', v.data, snap()); }
+    if (c === 'pg') say(v.data ? 'postgres 查到 1,000,006 筆。但管理帳號本來就什麼都看得到。' : 'ERROR: database "reviews" does not exist', v.data, snap());
+    if (c === 'git') { leak = true; say('globals.sql 進了 Git，密碼雜湊跟著外流了。', false, snap()); }
+    if (c === 'app') {
+      appTry = !v.role ? 'login' : !v.data ? 'nodb' : !v.grant ? 'grant' : 'ok'; v.app = appTry === 'ok';
+      say({ login: 'cxcxc_app 登入失敗，這個帳號不存在。', nodb: 'ERROR: database "reviews" does not exist', grant: 'ERROR: permission denied for table reviews', ok: 'cxcxc_app 查到 1,000,006 筆。' }[appTry], v.app, snap());
+    }
+  }
+  test('1,000,006 筆評論回來了', v.data, v.data ? '資料在' : '還沒有資料', ['評論放在 reviews.dump 裡，沒有還原它，新資料庫就是空的。', '加上「還原資料」。']);
+  test('應用程式帳號有權限', v.grant, v.grant ? '帳號和權限都在' : v.data ? '權限沒有給成功' : '還沒有權限', !v.data ? ['權限跟著 reviews.dump 一起還原，還沒還原資料就沒有權限。', '帳號和資料兩個檔案都要還原，注意先後。'] : ['還原資料時要把權限給 cxcxc_app，但那時候這個帳號還不存在，所以給不了。之後再補帳號，權限也不會自己回來。', '看看「還原帳號」有沒有排在「還原資料」前面。']);
+  test('查詢速度正常', v.stat, v.stat ? '平均約 1 毫秒' : v.data ? '平均約 1,100 毫秒' : '還查不到', ['還原只放回資料和索引，沒有放回統計資料。資料庫不認識這張表，就容易選到很慢的查法。', '資料還原後，加上「重新統計」。']);
+  test('用應用程式帳號核對過', v.app, v.app ? '應用程式真的連得進去' : appTry ? '核對失敗' : '還沒核對', appTry === null ? ['管理帳號查得到，不代表應用程式查得到。不用它的帳號試，就不知道有沒有問題。', '最後加上「用應用程式帳號核對」。'] : ['核對的時候，帳號、資料或權限還沒準備好。', '把核對排到帳號和資料都還原之後。']);
+  test('密碼雜湊沒有外流', !leak, leak ? 'globals.sql 在 Git 裡' : '沒有外流', ['globals.sql 裡有密碼雜湊。放進 Git，拿得到 repo 的人都看得到，刪掉檔案後歷史紀錄裡還是有。', '拿掉「把 globals.sql 放進 Git」。帳號備份要另外存到安全的地方。']);
+  return { steps, tests };
+}
+
+// 第 7、8 關：改名切換
+function swap(l, s, { steps, tests, say, test }) {
+  const full = !!l.T, r = full ? restore(l, s) : { rows: 1000004, all: 1000004, table: true, err: null };
+  // 先算出一開始的樣子，畫面和模擬都從這裡開始
+  const v = { a: NAME, b: r.err === 'late' ? null : NEW, target: NAME, rowsB: r.rows, late: full ? 3 : 0, copied: 0, open: true, sg: !full || s.sg === 'app' };
+  const snap = () => ({ ...v }), site = () => v.b === v.target ? 'b' : v.a === v.target ? 'a' : null;
+  let checked = false, cfg = false, stray = false, down = false, order = false, clash = false;
+  if (full) { r.err === 'late' ? say(`RDS 拒絕了：最晚只能還原到 ${clock(latest(l, s))}。`, false, snap()) : say(`還原到 ${clock(s.t)}：${num(r.rows)} 筆。`, !r.err, snap()); }
+  for (const c of s.steps) {
+    if (full && v.open && site() === 'a' && c !== 'stop') { v.late++; stray = true; }
+    if (c === 'stop') { v.open = false; say('維護頁掛上了，沒有新的評論會進來。', true, snap()); }
+    if (c === 'open') { v.open = true; const ok = site() === 'b'; if (site() === 'a') { v.late++; stray = true; } if (!site()) down = true; say(ok ? '網站重新開放了。' : site() === 'a' ? '網站開放了，但還連著原本那座，新評論又寫到那裡去了。' : '網站開放了，但連不到資料庫。', ok, snap()); }
+    if (c === 'chk') { const ok = !!v.b; if (ok && site() !== 'b') checked = true; else if (ok) order = true; say(checked ? '還原的那座有 1,000,004 筆，數字對了。' : '筆數對，但網站已經切過去了才核對。', checked, snap()); }
+    if (c === 'cfg') { v.target = NEW; cfg = true; say(v.b === NEW ? `網站改連 ${NEW}。` : `網站改連 ${NEW}，但沒有這座資料庫。`, false, snap()); }
+    if (c === 'copy') { const ok = v.a && v.b; if (ok && v.open && site() === 'b') { clash = true; say('ERROR: duplicate key value violates unique constraint，編號重複了，補不進去。', false, snap()); continue; } if (ok) v.copied = v.late; say(ok ? `從原本那座補了 ${v.late} 筆過來。` : '兩座都要在才能複製，補不了。', !!ok, snap()); }
+    if (c === 'old') { if (!v.a) say('原本那座已經刪掉了，沒有東西可以改名。', false, snap()); else { v.a = OLD; say(`原本那座改名成 ${OLD}，${NAME} 這個名字空出來了。`, true, snap()); } }
+    if (c === 'new') { if (!v.b) say('還原沒有成功，沒有東西可以改名。', false, snap()); else if (v.a === NAME) say(`改名失敗：${NAME} 這個名字已經有人用了。`, false, snap()); else { v.b = NAME; say(`還原的那座改名成 ${NAME}。`, true, snap()); } }
+    if (c === 'del') { v.a = null; say('原本那座刪掉了，沒有退路了。', false, snap()); }
+  }
+  const at = site(), reach = at === 'b' && v.sg;
+  if (full && s.steps.length && at === 'b' && !v.sg) say('網站連新的資料庫，一直等到逾時。', false, snap());
+  const nm = s.steps.indexOf('new'), od = s.steps.indexOf('old'), both = nm >= 0 && od >= 0;
+  const conn = at === 'a' ? [nm >= 0 ? `你先改還原的那座，但 ${NAME} 這個名字還在原本那座身上，同一個名字不能有兩座，所以改名失敗。` : `網站只認得 ${NAME} 這個名字，現在這個名字還在壞掉的那座身上。`, nm >= 0 ? '先把原本那座改成別的名字。' : '兩座都要改名，先讓出名字，再改過去。']
+    : at === null ? [both && nm < od ? `順序反了。先改還原的那座時，${NAME} 還有人用，所以失敗；等名字空出來，又沒有再改一次。` : `網站在找 ${v.target}，但現在沒有資料庫叫這個名字。`, both ? '先「原本那座改名」，再「還原的那座改名」。' : !v.b ? '先選一個能還原的時間。' : `還要讓還原的那座叫做 ${v.target}。`]
+    : ['名字對了，但新的那座用 default 安全群組，沒有放行網站主機，所以封包被擋在門口，會一直等到逾時。', '安全群組選「和原本那座相同」。'];
+  test('網站連到救回來的資料庫', reach, reach ? '連到還原的那座' : at === 'a' ? '還連著原本那座' : at === null ? '連不到資料庫' : '逾時', conn);
+  if (!full) {
+    test('沒有動到網站設定', !cfg, cfg ? '連線位址被改了' : '設定沒有改', ['這樣也連得到，但每一個用到資料庫的程式都要改設定，漏掉一個就會出錯。這一關要的是只換名字。', '拿掉「改網站的連線位址」。']);
+    test('切換前先核對過筆數', checked, checked ? '核對過了' : order ? '太晚核對' : '沒有核對', ['沒有先核對，還原的時間選錯了也不知道，會把網站切到另一座壞掉的資料庫。', '把「核對還原的筆數」排在「還原的那座改名」前面。']);
+  } else {
+    const okT = !r.err, okL = v.late > 0 && v.copied === v.late;
+    test(`事故前的 ${num(r.all)} 筆都在`, okT, r.rows ? `有 ${num(r.rows)} 筆，少 ${r.all - r.rows} 筆` : r.err === 'late' ? '沒有還原成功' : '是空的', okT ? [] : timeWhy(l, s, r));
+    test('事故後的新評論也在', okL, okL ? `${v.copied} 筆都補過來了` : v.copied ? `又漏了 ${v.late - v.copied} 筆` : '沒有補過來', clash ? ['網站已經重新開放，新評論在新的那座用掉了同樣的編號，舊的 3 筆就撞號了。', '把「補回事故後的新評論」排到「重新開放寫入」前面。'] : stray && v.copied ? ['補資料的前後，網站還在寫入原本那座，後來進來的評論就漏掉了。', '「停止寫入」要最先做，「重新開放」要在兩座都改好名之後。'] : !v.copied && s.steps.includes('copy') ? ['要從原本那座複製到還原的那座，複製的時候兩座都要在。', '確認還原成功，而且還沒刪掉原本那座。'] : ['還原點在事故之前，事故後進來的 3 筆只存在原本那座，時間點還原救不到。', '停止寫入後，加上「補回事故後的新評論」。']);
+    const oi = s.steps.lastIndexOf('open'), okO = v.open && s.steps.includes('stop') && oi >= 0 && !stray && !down;
+    test('先停止寫入，換好才開放', okO, okO ? '沒有評論寫錯地方' : !v.open ? '網站還停在維護頁' : !s.steps.includes('stop') ? '沒有停止寫入' : down ? '開放得太早' : '停或開的時機不對', !v.open ? ['網站還掛著維護頁，使用者進不來。', '最後加上「重新開放寫入」。'] : down && s.steps.includes('stop') ? ['開放的時候，還沒有資料庫叫 reviews-db，使用者會看到錯誤。', '兩座都改好名字，再重新開放。'] : ['網站還開著的時候，新評論會寫進原本那座，切換後就看不到了。', '「停止寫入」排第一個，改好名字才「重新開放」。']);
+  }
+  test('原本那座還留著', v.a, v.a ? '還在，可以回頭查' : '已經刪掉', ['刪掉就回不去了。萬一還原的資料有問題，或還有漏掉的評論要補，就沒有地方可以找。', '拿掉「刪掉原本那座」，過幾天確認沒問題再刪。']);
+  return { steps, tests, first: full ? undefined : snap() };
+}
+
+{
+const $ = i => document.getElementById(i), KEY = 'db-rescue-v1', LAST = LEVELS.length - 1;
+const BLOG = 'https://tt22279738.github.io/study-blog/', NOTES = {
+  bak: ['PostgreSQL 備份與還原', '文章/devops-學習/資料庫/2026-12-28-postgresql-備份與還原'],
+  mov: ['PostgreSQL 換一座資料庫還原', '文章/devops-學習/資料庫/2026-12-28-postgresql-換一座資料庫還原'],
+  rds: ['RDS 觀念總覽', '文章/aws/rds/2026-12-30-rds-觀念總覽'] }, NOTE_OF = ['bak', 'bak', 'rds', 'rds', 'rds', 'mov', 'rds', 'rds'];
+let cur = 0, st = start(LEVELS[0]), tries = {}, hint = {}, best = {}, res = null, got = 0, busy = false, skip = false, run = 0, view = null, ended = 0;
+try { best = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} };
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const L = () => LEVELS[cur], won = () => !!res && res.tests.every(t => t.pass);
+
+// ---- 場景 390 x 288 ----
+const INK = '#0f2b3a', RED = '#d63a22';
+const T = (x, y, t, s = 13, f = INK, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${f}" font-size="${s}">${t}</text>`;
+const R = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const defs = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#aee9f2"/><stop offset="1" stop-color="#fff1c9"/></linearGradient><linearGradient id="wat" x2="0" y2="1"><stop stop-color="#2fb3cf"/><stop offset="1" stop-color="#12718f"/></linearGradient></defs>`;
+const sky = defs + R(-600, -300, 1600, 900, 'url(#sky)') + `<circle cx="52" cy="46" r="19" fill="#fff"/><path d="M-600 118q120-50 230-14t200-22t190 16t190-34t200 30t260-20t330 26v200H-600z" fill="#9ed6cf"/><path d="M-600 136q180-34 330-8t290-8t330-6t650 10v200H-600z" fill="#6fbdb8"/>`;
+// 救生員小象，原點在水面
+const hero = sad => `<g><ellipse cx="0" cy="6" rx="27" ry="6" fill="${INK}" opacity=".25"/><path d="M-13 2v-14q0-8 13-8t13 8v14z" fill="#e9b93a"/><ellipse cx="-17" cy="-29" rx="10" ry="13" fill="#4d78ad"/><ellipse cx="17" cy="-29" rx="10" ry="13" fill="#4d78ad"/><ellipse cx="-17" cy="-28" rx="5.500" ry="8" fill="#f2b8b0"/><ellipse cx="17" cy="-28" rx="5.500" ry="8" fill="#f2b8b0"/><circle cx="0" cy="-30" r="16" fill="#6b9bd1"/><path d="M0-27q-1 14 7 15q7 0 6-7" fill="none" stroke="#6b9bd1" stroke-width="7.500" stroke-linecap="round"/><path d="M-3-20h5m-4 5h5" stroke="#4d78ad" stroke-width="1.500"/><circle cx="-6.500" cy="-32" r="2.300" fill="${INK}"/><circle cx="6.500" cy="-32" r="2.300" fill="${INK}"/>${sad ? `<path d="M-10-38l6 2m14-2l-6 2" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>` : ''}<path d="M-15-37q2-14 15-14t15 14z" fill="${RED}"/><path d="M-19-37h38" stroke="${RED}" stroke-width="4" stroke-linecap="round"/><path d="M-2-47h4v3h3v4h-3v3h-4v-3h-3v-4h3z" fill="#fff"/><ellipse cx="0" cy="1" rx="22" ry="7" fill="none" stroke="#fff" stroke-width="8"/><path d="M-22 1a22 7 0 0 0 9 5.700M22 1a22 7 0 0 1-9 5.700M-6 7.800q6 .6 12 0" fill="none" stroke="${RED}" stroke-width="8"/></g>`;
+const boat = (x, y, n) => `<g transform="translate(${x} ${y})"><path d="M-13-5h26l-6 10h-14z" fill="#fff"/><path d="M-13-5h26l-2 3h-22z" fill="#d5e6ea"/><path d="M0-5v-18l11 15z" fill="#ffd35c"/></g>` + R(x - 17, y - 46, 34, 19, INK, 9) + T(x, y - 32, '+' + n, 13, '#fff');
+const RY = 170, LOW = 236, X = t => { const q = L().T; return 24 + (t - q.from) / (q.to - q.from) * 342; };
+const seen = () => !L().T.fog || !!res || busy;
+const heroAt = t => `translate(${X(t)}px,${t >= L().T.bad && seen() ? LOW : RY}px)`;
+function river() {
+  const q = L().T, xb = X(q.bad), show = seen(), lt = latest(L(), st), xl = X(lt);
+  let h = sky;
+  if (show) {
+    h += `<path d="M-600 ${LOW}H1000V600H-600z" fill="#12718f"/><path d="M-600 ${RY}H${xb - 6}q8 0 8 10V600H-600z" fill="url(#wat)"/><path d="M${xb - 6} ${RY}q8 0 8 10V${LOW + 6}h9V${RY + 18}q0-18-17-18z" fill="#d9f6fb"/>` + [-6, 4, 14, 24].map((d, i) => `<circle cx="${xb + d}" cy="${LOW + (i % 2) * 5}" r="7" fill="#fff" opacity=".9"/>`).join('');
+    const rt = xb < 215;
+    h += T(rt ? xb + 14 : xb - 10, 74, q.kind === 'drop' ? 'DROP TABLE' : 'DELETE 清空', 15, '#8f1f0e', rt ? 'start' : 'end') + (q.fog ? '' : T(rt ? xb + 14 : xb - 10, 91, clock(q.bad), 14, '#8f1f0e', rt ? 'start' : 'end')) + `<path d="M${xb} 62V${RY}" stroke="#8f1f0e" stroke-width="2" stroke-dasharray="4 4"/>`;
+  } else h += `<path d="M-600 ${RY}H1000V600H-600z" fill="url(#wat)"/>`;
+  h += q.adds.map(([t, n]) => boat(X(t), RY, n)).join('');
+  if (!show) h += `<g fill="#fff"><circle cx="${xb - 22}" cy="152" r="21"/><circle cx="${xb + 2}" cy="140" r="27"/><circle cx="${xb + 28}" cy="152" r="21"/><rect x="${xb - 42}" y="150" width="90" height="26" rx="13"/></g>` + T(xb + 3, 158, '出事了？', 15, '#8f1f0e');
+  if (L().latest) h += R(xl, 104, 600, 500, INK).replace('/>', ' opacity=".34"/>') + `<path d="M${xl} 104V600" stroke="#fff" stroke-width="2.500"/>` + R(xl - 1, 97, 96, 22, INK, 4) + T(xl + 47, 113, '還不能還原', 13, '#fff');
+  const span = q.to - q.from, n = [5, 4, 3].find(k => span / k % 3600 === 0) || [5, 4, 3].find(k => span / k % 60 === 0); h += R(-600, 262, 1600, 400, '#0f2b3a');
+  for (let i = 0; i <= n; i++) { const t = q.from + (q.to - q.from) * i / n; h += T(X(t), 279, clock(t).slice(0, 5), 13, '#fff', i === 0 ? 'start' : i === n ? 'end' : 'middle').replace(`x="${X(t)}"`, `x="${i === 0 ? 8 : i === n ? 382 : X(t)}"`); }
+  return h + `<g id="hero" style="transform:${heroAt(st.t)}">${hero(show && st.t >= q.bad)}</g>`;
+}
+const island = x => `<ellipse cx="${x}" cy="202" rx="86" ry="17" fill="#e8c77e"/><ellipse cx="${x}" cy="197" rx="80" ry="14" fill="#f7e0a3"/>`;
+const face = (x, y, ok) => `<circle cx="${x - 9}" cy="${y}" r="3" fill="${INK}"/><circle cx="${x + 9}" cy="${y}" r="3" fill="${INK}"/><path d="M${x - 6} ${ok ? y + 7 : y + 12}q6 ${ok ? 7 : -7} 12 0" fill="none" stroke="${INK}" stroke-width="2.500" stroke-linecap="round"/>`;
+const drum = (x, y, c, d, ok, w = 32, h = 62) => `<path d="M${x - w} ${y - h}v${h}a${w} 10 0 0 0 ${w * 2} 0v-${h}z" fill="${c}"/><path d="M${x + w * .45} ${y - h}v${h + 9}a${w} 10 0 0 0 ${w * .55}-9v-${h}z" fill="${d}"/><ellipse cx="${x}" cy="${y - h}" rx="${w}" ry="10" fill="#fff" opacity=".55"/><ellipse cx="${x}" cy="${y - h}" rx="${w}" ry="10" fill="${d}" opacity=".45"/>` + face(x, y - h / 2 - 2, ok);
+const pill = (x, t, y = 214) => R(x - 56, y, 112, 23, INK, 11) + T(x, y + 16, t, 14, '#fff');
+const flag = (x, t, c = '#fff', f = INK) => { const w = Math.max(96, t.length * 7.6 + 16); return R(x - w / 2, 74, w, 25, c, 7) + T(x, 91, t, 13, f); };
+const site = (x, y, ok) => `<g transform="translate(${x} ${y})"><path d="M-44-6h88l-13 22h-62z" fill="#8a4b2a"/><path d="M-44-6h88l-3 5h-82z" fill="#b56a3f"/>${R(-23, -40, 46, 32, INK, 5)}${R(-19, -36, 38, 24, ok ? '#d9f6fb' : '#ffd6cd', 2)}</g>` + face(x, y - 28, ok);
+const seaBg = sky + `<path d="M-600 172H1000V600H-600z" fill="url(#wat)"/>` + [[30, 226], [345, 232], [70, 268], [330, 274]].map(([x, y]) => `<path d="M${x - 18} ${y}q9-7 18 0t18 0" fill="none" stroke="#bfeef6" stroke-width="2.500" stroke-linecap="round"/>`).join('');
+function islands(v) {
+  const bx = 100, nx = 290, full = !!L().T, at = v.b === v.target ? 'b' : v.a === v.target ? 'a' : null, ok = at === 'b' && v.sg && v.open && v.rowsB > 0;
+  let h = seaBg + island(bx) + island(nx);
+  h += v.a ? drum(bx, 188, '#f59a86', '#d4705b', false) + flag(bx, v.a, v.a === NAME ? '#ffd35c' : '#fff') : T(bx, 160, '刪掉了', 15, '#8f1f0e');
+  h += v.b ? drum(nx, 188, '#7fd3a8', '#4fae80', v.rowsB > 0) + flag(nx, v.b, v.b === NAME ? '#ffd35c' : '#fff') : T(nx, 160, '還沒還原出來', 15, '#8f1f0e');
+  if (v.a) h += pill(bx, full ? `事故後 ${v.late} 筆` : '壞掉的原本那座');
+  if (v.b) h += pill(nx, num(v.rowsB + v.copied) + ' 筆');
+  const rope = at && v.open ? `<path d="M${at === 'a' ? 160 : 230} 250Q${at === 'a' ? 162 : 228} 220 ${at === 'a' ? bx + 76 : nx - 76} 199" fill="none" stroke="${v.sg || at === 'a' ? '#ffd35c' : RED}" stroke-width="4" stroke-dasharray="${v.sg || at === 'a' ? 0 : '7 6'}"/>` : '';
+  h += rope + site(195, 256, ok);
+  if (!v.open) h += R(156, 214, 78, 24, '#ffd35c', 6) + T(195, 231, '維護中');
+  else if (!at) h += R(146, 192, 98, 24, RED, 6) + T(195, 209, '連不到資料庫', 13, '#fff');
+  if (full && !v.sg && v.b) h += `<path d="M${nx - 46} 166v-6a7 7 0 0 1 14 0v6" fill="none" stroke="${INK}" stroke-width="3.500"/>` + R(nx - 50, 165, 22, 18, RED, 4);
+  return h;
+}
+function freshScene(v) {
+  let h = seaBg + island(100) + island(290);
+  const box = (y, n, d, on) => R(38, y, 124, 42, on ? '#fff' : '#ffd35c', 8) + T(100, y + 18, n, 13) + T(100, y + 35, on ? '放回去了' : d, 13, '#48606c');
+  h += box(94, 'globals.sql', '帳號', v.role) + box(144, 'reviews.dump', '資料、權限', v.data) + '';
+  h += drum(290, 188, '#7fd3a8', '#4fae80', v.app || v.data, 36, 74) + flag(290, '全新的資料庫') + pill(290, v.data ? '1,000,006 筆' : '空的', 203);
+  [['帳號', v.role], ['權限', v.grant], ['統計', v.stat]].forEach(([n, on], i) => { h += R(218 + i * 50, 230, 44, 24, on ? '#d8f7e7' : '#0b566e', 6) + T(240 + i * 50, 247, n, 13, on ? '#0f6b4a' : '#cfe9ef'); });
+  return h + site(100, 262, v.app);
+}
+const SAY = { maz: 'Multi-AZ', rep: '唯讀副本', pit: '時間點還原', snap: '手動快照' }, WHO = { az: '可用區停電', bad: '忘了寫 WHERE', old: '查兩個月前', read: '報表太多' };
+function tools(k) {
+  const seenTo = k ? Object.keys(WHO).indexOf(k) : res ? 9 : -1;
+  return seaBg + Object.keys(WHO).map((q, i) => {
+    const x = i % 2 ? 290 : 100, y = i < 2 ? 112 : 228, on = i <= seenTo, ok = on && st[q] === TOOL[q][0];
+    return `<ellipse cx="${x}" cy="${y + 12}" rx="86" ry="14" fill="#f7e0a3"/>` + drum(x - 48, y + 4, on ? ok ? '#7fd3a8' : '#f59a86' : '#cfdde2', on ? ok ? '#4fae80' : '#d4705b' : '#a9bcc4', ok, 24, 48) + R(x - 16, y - 46, 104, 50, '#fff', 8) + T(x + 36, y - 26, WHO[q], 14) + T(x + 36, y - 7, SAY[st[q]], 14, on ? ok ? '#0f6b4a' : '#b52a14' : '#48606c');
+  }).join('');
+}
+const first = () => cur === 5 ? { role: false, data: false, grant: false, stat: false, app: false } : judge(L(), { ...st, steps: ['none'] }).first || { a: NAME, b: NEW, target: NAME, rowsB: 0, late: 3, copied: 0, open: true, sg: true };
+function scene(v) {
+  if (v !== undefined) view = v;
+  const l = L();
+  $('sv').innerHTML = l.kind === 'time' || (l.T && !view) ? river() : l.kind === 'tool' ? tools(view) : cur === 5 ? freshScene(view || first()) : islands(view || first());
+}
+
+// ---- 介面 ----
+const cap = (t, k) => { $('cap').innerHTML = `<b class="${k === true ? 'g' : k === false ? 'b' : ''}">${k === true ? '✓' : k === false ? '✕' : '›'}</b><span>${t}</span>`; };
+const whyBox = t => `<p>${t.why[0]}</p><p><b>往哪裡改：</b>${t.why[1]}</p>`;
+function heads() {
+  $('nav').innerHTML = LEVELS.map((l, i) => `<button data-i="${i}" class="${best[i] ? 'done' : ''}" ${i === cur ? 'aria-current="true"' : ''} aria-label="第 ${i + 1} 關 ${l.name}，${best[i] ? best[i] + ' 顆星' : '未過關'}"><i>${i + 1}</i><s>${[1, 2, 3].map(n => `<b class="${best[i] >= n ? 'on' : ''}"></b>`).join('')}</s></button>`).join('');
+  $('score').textContent = `★ ${Object.values(best).reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}`;
+}
+const goals = () => { $('ts').innerHTML = '<h3>要達成的事</h3>' + judge(L(), st).tests.map((t, i) => { const r = res && res.tests[i]; return `<li><b class="${r ? r.pass ? 'g' : 'b' : ''}">${r ? r.pass ? '✓' : '✕' : i + 1}</b><div>${t.n}${r ? `<small>${r.got}</small>${r.pass ? '' : `<details><summary>為什麼？</summary>${whyBox(r)}</details>`}` : ''}</div></li>`; }).join(''); };
+function ctl() {
+  const l = L(), log = l.log ? `<ul class="log" aria-label="資料庫紀錄">${l.log.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  const time = l.T ? `<fieldset><div class="now"><legend>還原到${l.T.utc ? '（台灣時間）' : ''}</legend><output id="tv" for="tm"></output></div><input type="range" id="tm" aria-label="還原點" min="${l.T.from}" max="${l.T.to}" step="1"><div class="nudge">${[-1, 1].map(d => (l.T.utc ? [[3600, '時'], [60, '分'], [10, '10 秒'], [1, '秒']] : [[60, '分'], [10, '10 秒'], [5, '5 秒'], [1, '秒']]).map(([n, w]) => `<button type="button" data-d="${d * n}">${d < 0 ? '−' : '+'}${/\d/.test(w) ? w : '1 ' + w}</button>`).join('')).join('')}</div></fieldset>` : '';
+  const seg = (l.ctl || []).map(([k, n, o]) => `<fieldset><legend>${n}</legend><div class="seg">${o.map(([v, t], i) => `<label><input type="radio" id="c-${k}-${i}" name="${k}" value="${v}" ${st[k] === v ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>`).join('');
+  const cards = l.cards ? `<fieldset><legend>依順序點要做的步驟，再點一次取消。不是每個都要用。</legend><div class="cards">${l.cards.map(([k, t, d]) => `<button type="button" data-c="${k}"><i></i><span>${t}<small>${d}</small></span></button>`).join('')}</div></fieldset>` : '';
+  $('ct').innerHTML = log + (l.kind === 'time' ? seg + time : time + seg) + cards; sync();
+}
+function sync() {
+  if (L().T) { $('tm').value = st.t; $('tm').setAttribute('aria-valuetext', clock(st.t)); $('tv').textContent = clock(st.t); }
+  document.querySelectorAll('[data-c]').forEach(b => { const i = st.steps.indexOf(b.dataset.c); b.setAttribute('aria-pressed', i >= 0); b.firstChild.textContent = i >= 0 ? i + 1 : ''; });
+}
+function result() {
+  const l = L(); let h = '';
+  const big = res && res.saved != null ? `<div class="big"><div><b>${num(res.saved)}</b>筆救回來</div><div><b>${num(res.lost)}</b>筆不見了</div></div>` : '';
+  if (won()) h = `<div class="card win"><div class="star" aria-label="${got} 顆星">${'★'.repeat(got) + '☆'.repeat(3 - got)}</div><h3>${LEVELS.every((_, i) => best[i]) ? '八關全破，資料都救回來了' : '過關'}</h3>${big}<p>${l.learn}</p><p>${l.more}</p><p><a style="color:var(--link)" href="${BLOG + encodeURI(NOTES[NOTE_OF[cur]][1])}" target="_blank" rel="noopener">看筆記：${NOTES[NOTE_OF[cur]][0]}</a></p></div>`;
+  else if (res) { const f = res.tests.filter(t => !t.pass), others = new Set(f.map(t => t.why[0])).size - 1; h = `<div class="card fail"><h3>為什麼失敗</h3>${big}<p><b>${f[0].n}</b>：${f[0].got}</p>${whyBox(f[0])}${others ? `<p>另外還有 ${others} 個問題，原因在最下面的清單。</p>` : ''}</div>`; }
+  if (hint[cur] && !won()) h += `<div class="card tip"><h3>提示</h3><p>${l.hint}</p></div>`;
+  $('rs').innerHTML = h;
+}
+function label() {
+  $('go').textContent = busy ? '跳過動畫' : won() ? cur < LAST ? '下一關' : '再玩一次' : res && !won() ? '再試一次' : { time: '開始還原', tool: '試試看', steps: '開始執行' }[L().kind];
+  document.querySelectorAll('#ct input,#ct button').forEach(e => { e.disabled = busy; });
+}
+const paint = () => { heads(); goals(); result(); label(); };
+function load(i, keep) {
+  run++; busy = false; cur = i; view = null; res = null; st = start(LEVELS[i]); if (keep) Object.assign(st, keep);
+  $('ti').textContent = `${i + 1}. ${L().name}`; $('br').textContent = L().brief;
+  ctl(); scene(null); paint(); $('sh').scrollTop = 0;
+  cap({ time: '拖動時間，帶小象到要還原的那一刻。', tool: '幫每座小島選一個方法。', steps: L().T ? '選好還原點，再排切換步驟。' : '依順序點步驟，排好再執行。' }[L().kind]);
+}
+// 改了設定：清掉上次結果，畫面不要跳動
+function changed(o, live) {
+  Object.assign(st, o); const had = !!res, y = $('sh').scrollTop, h = $('rs').offsetHeight, wide = matchMedia('(min-width:820px)').matches; res = null;
+  if (had) { goals(); result(); label(); const d = h - $('rs').offsetHeight; wide ? scrollBy(0, -d) : $('sh').scrollTop = y - d; cap('改好了，再試一次。'); }
+  sync();
+  if (live && !had && !view && $('hero')) { $('hero').classList.add('drag'); $('hero').style.transform = heroAt(st.t); const sad = seen() && st.t >= L().T.bad; if ($('hero').dataset.s !== String(sad)) { $('hero').dataset.s = sad; $('hero').innerHTML = hero(sad); } }
+  else scene(null);
+}
+const wait = async ms => { for (let t = 0; t < ms && !skip; t += 40) await new Promise(r => setTimeout(r, 40)); };
+async function go() {
+  if (busy) { skip = true; return; }
+  if (Date.now() - ended < 400) return; // 想按跳過，動畫剛好播完
+  if (won()) return cur < LAST ? load(cur + 1) : load(cur);
+  const id = ++run, out = judge(L(), st); busy = true; skip = false; res = null; view = null; tries[cur] = (tries[cur] || 0) + 1; paint();
+  if (L().T) { // 小象從最左邊划到還原點
+    scene(null); cap(`小象出發，目標 ${clock(st.t)}。`);
+    if (!calm()) { const g = $('hero'); g.classList.add('drag'); g.style.transform = heroAt(L().T.from); g.getBoundingClientRect(); g.classList.remove('drag'); g.style.transform = heroAt(st.t); }
+    await wait(1000); if (id !== run) return;
+  }
+  for (const x of out.steps) { if (L().kind !== 'time') scene(x.view || null); cap(x.msg, x.ok ? undefined : false); await wait(x.ok ? 1100 : 1700); if (id !== run) return; }
+  res = out; busy = false; ended = Date.now();
+  if (L().kind !== 'steps') scene(null);
+  if (won()) { got = Math.max(1, (tries[cur] <= 2 ? 3 : tries[cur] <= 4 ? 2 : 1) - (hint[cur] ? 1 : 0)); best[cur] = Math.max(best[cur] || 0, got); save(); cap(`過關，試了 ${tries[cur]} 次${hint[cur] ? '，用了提示' : ''}。`, true); tries[cur] = 0; hint[cur] = false; }
+  else cap(`還沒過關，${out.tests.filter(t => !t.pass).length} 件事沒達成。`, false);
+  paint(); const q = calm() ? 'auto' : 'smooth'; $('sh').scrollTo({ top: 0, behavior: q }); if (matchMedia('(min-width:820px)').matches) scrollTo({ top: 0, behavior: q });
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) load(+b.dataset.i); });
+$('ct').addEventListener('input', e => { if (e.target.id === 'tm') changed({ t: +e.target.value }, true); });
+$('ct').addEventListener('change', e => { if (e.target.type === 'radio') changed({ [e.target.name]: e.target.value }); });
+$('ct').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  if (b.dataset.d) changed({ t: Math.min(L().T.to, Math.max(L().T.from, st.t + +b.dataset.d)) }, true);
+  else { const k = b.dataset.c, on = st.steps.includes(k); changed({ steps: on ? st.steps.filter(x => x !== k) : [...st.steps, k] }); }
+});
+$('go').addEventListener('click', go);
+$('hi').addEventListener('click', () => { if (busy || won()) return; hint[cur] = true; result(); $('sh').scrollTop = 0; });
+$('re').addEventListener('click', () => load(cur));
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ cur, st, tries, hint }));
+const boot = d => { const f = LEVELS.findIndex((_, i) => !best[i]); if (d && LEVELS[d.cur]) { tries = d.tries || {}; hint = d.hint || {}; load(d.cur, d.st); } else load(f < 0 ? 0 : f); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+
+</script></body></html>

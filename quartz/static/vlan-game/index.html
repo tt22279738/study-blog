@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VLAN 接線員</title>
+<meta name="claude:search" content="VLAN 接線員 is a browser puzzle game in Traditional Chinese that teaches Cisco VLANs. The player sets access ports, trunks, allowed lists, native VLAN, the VLAN database, router subinterfaces and gateways, then watches an envelope with a VLAN tag travel between two cartoon switchboards and learns why it was dropped. Eight levels with stars and the matching IOS commands. Also: Cisco switch quiz, router on a stick simulator, network study game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#9fd9dc,#123a42);--wall2:light-dark(#c9ecec,#1b4d56);--floor:light-dark(#2d6f78,#0a2329);--ink:light-dark(#1b2b30,#eef6f4);--mut:light-dark(#4d6167,#a9c2c4);--bg:light-dark(#fff,#0f2a30);--track:light-dark(#e8f1f2,#1d434b);--pick:light-dark(#1b2b30,#eef6f4);--onpick:light-dark(#fff,#0f2a30);--go:#ff6b4a;--go2:#c9432a;--good:light-dark(#0f6b43,#8be4b4);--goodbg:light-dark(#e3f6ea,#174a41);--bad:light-dark(#b5291a,#ffab9b);--badbg:light-dark(#ffeeea,#4a2a2b);--tip:light-dark(#fff4cc,#45401f);--link:light-dark(#0b5a9c,#96cdf5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#app{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+header{background:var(--wall);padding:calc(6px + env(safe-area-inset-top,0px)) 14px 0}
+.top{display:flex;align-items:center;gap:10px;min-height:40px}
+h1{font-size:20px;line-height:1.2;font-weight:900;margin:0;flex:1}
+#score{font-weight:700;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:480px;margin:auto}
+nav button{background:none;border:0;padding:4px 0 0;height:50px;color:var(--ink);font:700 15px/1 "Noto Sans TC",sans-serif;cursor:pointer}
+nav i{display:grid;place-items:center;width:32px;height:32px;margin:auto;border-radius:50%;background:var(--wall2);font-style:normal}
+nav .done i{background:var(--bg)}nav [aria-current] i{background:var(--go);color:#1b2b30;box-shadow:0 0 0 3px var(--bg)}
+nav em{display:none;font-style:normal}
+nav s{display:flex;justify-content:center;gap:3px;margin-top:6px;text-decoration:none}
+nav s b{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.25}nav s .on{opacity:1}
+.stage{background:linear-gradient(var(--wall),var(--wall2));overflow:hidden}
+#sv{display:block;width:100%;height:min(37dvh,75vw)}
+#cap{background:#1b2b30;color:#fff;font-size:15px;line-height:1.45;padding:6px 16px;min-height:56px;display:flex;align-items:center;gap:10px}
+#cap b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#48626a}#cap .g{background:#1c8a57}#cap .b{background:#d23c22}
+.sheet{overflow-y:auto;padding:12px 16px 20px;overscroll-behavior:contain}
+h2{font-size:22px;line-height:1.25;font-weight:900;margin:0 0 4px}h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 8px;max-width:42em}
+.brief{color:var(--mut)}
+fieldset{border:0;padding:0;margin:14px 0 0}
+legend{font-weight:700;padding:0;margin-bottom:6px;font-size:15px}
+legend b{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;margin-right:6px;font-size:14px}
+.seg{display:grid;gap:4px;padding:4px;border-radius:14px;background:var(--track)}
+label{position:relative;display:grid;place-items:center;text-align:center;min-height:44px;padding:4px 5px;border-radius:10px;font-size:14px;line-height:1.3;cursor:pointer}
+label input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+label:has(:checked){background:var(--pick);color:var(--onpick);font-weight:700}
+label:has(:focus-visible),button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.card{border-radius:16px;padding:14px 16px;margin-bottom:16px}.card p:last-child{margin:0}
+.fail{background:var(--badbg)}.fail h3{color:var(--bad)}.win{background:var(--goodbg)}.win h3{color:var(--good)}.tip{background:var(--tip)}
+.star{font-size:30px;line-height:1.1;letter-spacing:4px;color:var(--go)}
+.goals{margin:18px 0 0;padding:0;list-style:none}
+.goals li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:7px 0;font-size:15px}
+.goals li>b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--track);font-size:14px}
+.goals .g{background:var(--goodbg);color:var(--good)}.goals .b{background:var(--badbg);color:var(--bad)}
+small{font-size:14px;color:var(--mut);display:block}
+summary{cursor:pointer;color:var(--link);font-weight:700;min-height:44px;display:flex;align-items:center;font-size:15px}
+pre{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#1b2b30;color:#e9f5f3;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+a{color:var(--link);font-weight:700}
+.act{display:flex;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--track)}
+.act button{font:inherit;font-weight:700;color:var(--ink);background:var(--track);border:0;border-radius:14px;min-height:50px;padding:0 16px;cursor:pointer}
+.act #go{flex:1;background:var(--go);color:#1b2b30;font-size:18px;font-weight:900;box-shadow:inset 0 -4px var(--go2)}
+.act #go:active{box-shadow:none;transform:translateY(2px)}
+svg text{font-family:inherit;font-weight:700}
+#pk{transition:transform .5s ease-in-out}
+@media(max-width:819.98px){body{overflow:hidden}}
+@media(min-width:820px){
+html,body{height:auto}html{scroll-padding-bottom:110px}
+body{background:linear-gradient(var(--wall),var(--wall2)) fixed;min-height:100vh}
+#app{height:auto;max-width:1240px;margin:auto;padding:14px 24px 32px;grid-template:auto auto auto 1fr/minmax(0,1.15fr) minmax(0,1fr);column-gap:20px}
+header{grid-column:1/3;background:none;padding:0 0 14px}
+h1{font-size:clamp(30px,3.4vw,40px)}#score{font-size:18px}
+nav{max-width:none;gap:6px;margin-top:8px}
+nav button{height:auto;min-height:60px;padding:6px 4px;border-radius:12px;background:var(--bg)}
+nav i{display:none}nav em{display:block;font-size:15px;line-height:1.3}nav [aria-current]{background:var(--ink);color:var(--bg)}nav [aria-current] s b{background:var(--bg)}
+.stage{grid-column:1;grid-row:2/5;align-self:start;position:sticky;top:12px;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(var(--wall2),var(--wall))}
+#sv{height:auto}#cap{font-size:17px;min-height:72px;padding:10px 18px}
+.sheet{grid-column:2;overflow:visible;background:var(--bg);border-radius:18px 18px 0 0;padding:20px 22px 12px}
+.act{grid-column:2;border-radius:0 0 18px 18px;padding:12px 22px 18px;position:sticky;bottom:0;align-self:start}
+h2{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){#pk{transition:none}}
+.log{margin:0 0 18px}.log h3{margin:0 0 6px}
+.log>p{font-size:14px;color:var(--mut);margin:0}
+.log details,.log .live{border-top:1px solid var(--track)}
+.log summary{color:var(--ink);gap:8px;line-height:1.4}
+.log summary::after{content:"展開";margin-left:auto;flex:none;color:var(--link);font-size:14px}.log [open]>summary::after{content:"收合"}
+.log summary>b,.log .live>b{flex:none}.log .ok{color:var(--good)}.log .no{color:var(--bad)}
+.log h4{font-size:14px;margin:4px 0 2px;color:var(--mut)}
+.log ol{list-style:none;margin:0 0 10px;padding:0}
+.log li{display:grid;grid-template-columns:22px 88px minmax(0,1fr) 44px;gap:8px;padding:6px 4px;font-size:14px;line-height:1.45;border-radius:8px}
+.log li>i{font-style:normal;color:var(--mut);text-align:right}
+.log li>em{font-style:normal;font-weight:700;text-align:right;color:var(--good)}
+.log li.x{background:var(--badbg)}.log li.x>em{color:var(--bad)}.log li.x.w{background:var(--goodbg)}.log li.x.w>em{color:var(--good)}
+.tg{display:inline-block;border:1.5px solid #1b2b30;border-radius:6px;background:#fff;color:#1b2b30;padding:0 6px;margin-right:4px;font-size:13px;font-weight:700;line-height:1.4}
+@media(min-width:820px){.stage .log{background:var(--bg);margin:0;padding:14px 18px;overflow-y:auto;max-height:max(240px,calc(100vh - 610px))}}
+</style><script src="../games-blog.js" data-article="../../文章/小遊戲/2026-12-30-vlan-接線員"></script></head><body>
+<div id="app">
+<header><div class="top"><h1>VLAN 接線員</h1><span id="score"></span></div><nav id="nav" aria-label="關卡"></nav></header>
+<section class="stage"><svg id="sv" viewBox="0 0 400 300" role="img" aria-label="兩台交換機與電腦的接線圖"></svg><div id="cap" aria-live="polite"></div></section>
+<main class="sheet" id="sh"><div id="rs"></div><section class="log" id="lg" hidden></section><h2 id="ti"></h2><p class="brief" id="br"></p><div id="ct"></div><ul class="goals" id="ts"></ul><details id="cmd"><summary>這些設定的 IOS 指令</summary><div id="cl"></div></details></main>
+<div class="act"><button id="hi">提示</button><button id="re">重設</button><button id="go">接通測試</button></div>
+</div>
+<script>
+// VLAN 規則引擎：真的照 access / trunk / native / allowed / database / 子介面 走一遍，不是寫死答案。
+// 每個測試回傳 {steps:[{at,ok,msg,tag}], ok, code, ctx}；code 對應 WHY 裡的失敗原因。
+const ipn = i => i.split('.').reduce((a, x) => a * 256 + +x, 0);
+const net = (i, m) => { const z = 2 ** (32 - m), n = ipn(i), b = n - n % z; return [b, b + z - 1]; };
+const same = (a, m, b) => { const [x, y] = net(a, m), n = ipn(b); return n >= x && n <= y; };
+const NAMES = { pc1: 'PC1', pc2: 'PC2', pc3: 'PC3', pc4: 'PC4', it: 'IT PC', mg: 'mgmt server', s2ip: 'S2 網管 IP' };
+const DEPT = { 1: '預設', 12: 'RD', 13: 'Sales', 14: 'IT', 99: 'Mgmt' };
+const ALL = 'all', inList = (l, v) => l === ALL || l.includes(v), show = l => l === ALL ? '全部' : l.join(',');
+
+// 完整、正確的 LAB 設定；每一關只改其中幾項
+const good = () => ({
+  sw: { pc1: 's1', pc2: 's1', pc3: 's2', pc4: 's2', it: 's2', mg: 's1', s2ip: 's2' },
+  pv: { pc1: 12, pc2: 13, pc3: 12, pc4: 13, it: 14, mg: 99, s2ip: 99 },
+  ip: { pc1: ['10.1.12.17', 28, '10.1.12.30'], pc2: ['10.1.13.25', 29, '10.1.13.30'], pc3: ['10.1.12.18', 28, '10.1.12.30'], pc4: ['10.1.13.26', 29, '10.1.13.30'], it: ['10.1.14.65', 27, '10.1.14.94'], mg: ['10.1.99.100', 24, '10.1.99.254'], s2ip: ['10.1.99.102', 24, '10.1.99.254'] },
+  db: { s1: [1, 12, 13, 14, 99], s2: [1, 12, 13, 14, 99] },
+  ln: { s1: { mode: 'trunk', allow: [12, 13, 14, 99], nat: 99 }, s2: { mode: 'trunk', allow: [12, 13, 14, 99], nat: 99 } },
+  up: { mode: 'trunk', allow: [12, 13, 14, 99], nat: 99 },
+  r1: { on: true, subs: [{ n: '.2', enc: 12, ip: '10.1.12.30', m: 28 }, { n: '.3', enc: 13, ip: '10.1.13.30', m: 29 }, { n: '.4', enc: 14, ip: '10.1.14.94', m: 27 }, { n: '.99', enc: 99, nat: true, ip: '10.1.99.254', m: 24 }] }
+});
+
+const SW = { s1: 'S1', s2: 'S2' }, V = v => `VLAN ${v}`;
+class Stop extends Error {}
+function trace(c, fn) {
+  const steps = [], t = {
+    go(at, msg, tag) { steps.push({ at, ok: true, msg, tag }); },
+    no(at, msg, code, ctx = {}) { steps.push({ at, ok: false, msg, tag: ctx.tag }); throw Object.assign(new Stop(), { code, ctx }); }
+  };
+  try { fn(t); return { steps, ok: true }; } catch (e) { if (!(e instanceof Stop)) throw e; return { steps, ok: false, code: e.code, ctx: e.ctx }; }
+}
+// 端口送出：回傳線上的標籤（null = 沒貼）
+function egress(t, at, port, v, label) {
+  if (port.mode === 'access') {
+    if (port.acc !== v) t.no(at, `${label} 是 access 端口，只屬於 ${V(port.acc)}，${V(v)} 的封包出不去。`, 'acclink', { v, acc: port.acc, label });
+    return null;
+  }
+  if (!inList(port.allow, v)) t.no(at, `${label} 的 allowed vlan 是 ${show(port.allow)}，沒有 ${v}，封包在這裡被丟掉。`, 'allow', { v, label, list: port.allow });
+  return v === port.nat ? null : v;
+}
+// 端口收進：回傳交換機認定的 VLAN
+function ingress(c, t, sw, port, tag, label, from) {
+  if (port.mode === 'access') {
+    if (tag !== null) t.no(sw, `${label} 是 access 端口，看不懂貼著 ${tag} 的封包，丟掉。`, 'acctag', { tag, label });
+    return port.acc;
+  }
+  const v = tag === null ? port.nat : tag;
+  if (!inList(port.allow, v)) {
+    if (tag === null && v !== from) t.no(sw, `封包沒貼標籤，${SW[sw]} 照自己的 native 當成 ${V(v)}，但 ${v} 不在 allowed 裡，丟掉。`, 'shift', { v: from, to: v });
+    t.no(sw, `${label} 的 allowed vlan 是 ${show(port.allow)}，沒有 ${v}，封包收不進來。`, 'allow', { v, label, list: port.allow });
+  }
+  if (!c.db[sw].includes(v)) t.no(sw, `${SW[sw]} 的 vlan database 沒有 ${v}，收到了也不處理。`, 'nodb', { v, sw });
+  return v;
+}
+const other = s => s === 's1' ? 's2' : 's1';
+function cross(c, t, sw, v) {
+  const to = other(sw), tag = egress(t, sw, c.ln[sw], v, `${SW[sw]} Fa0/23-24`);
+  t.go('link', tag === null ? '上了兩台交換機之間的線，沒貼標籤' : `上了兩台交換機之間的線，貼著標籤 ${tag}`, tag);
+  const n = ingress(c, t, to, c.ln[to], tag, `${SW[to]} Fa0/23-24`, v);
+  t.go(to, tag !== null ? `${SW[to]} 看到標籤 ${tag}，放進 ${V(n)}` : `${SW[to]} 收到沒貼標籤的封包，照${c.ln[to].mode === 'access' ? '端口' : ' native '}當成 ${V(n)}${n === v ? '' : `（原本是 ${V(v)}）`}`);
+  return n;
+}
+// 從某台交換機、某個 VLAN 送到目的主機
+function deliver(c, t, sw, v, dst, from = v) {
+  if (c.sw[dst] !== sw) { v = cross(c, t, sw, v); sw = c.sw[dst]; }
+  if (c.pv[dst] !== v) t.no(sw, `${NAMES[dst]} ${dst === 's2ip' ? '設在' : '的端口在'} ${V(c.pv[dst])}，這個封包在 ${V(v)}，交換機不會送過去。`, v !== from ? 'shift' : 'apart', { v: from, to: v, dst, p: c.pv[dst] });
+  t.go(dst === 's2ip' ? 's2' : dst, `送到 ${NAMES[dst]}`);
+}
+function enter(c, t, a) {
+  const sw = c.sw[a], v = c.pv[a];
+  if (a === 's2ip') return t.go('s2', 'S2 從 int vlan 99 送出回應'), [sw, v];
+  t.go(a, `${NAMES[a]} 出發`);
+  t.go(sw, `進到 ${SW[sw]}，這個端口屬於 ${V(v)}`);
+  return [sw, v];
+}
+function okIp(c, t, a, at = a) {
+  const [i, m] = c.ip[a], [lo, hi] = net(i, m), n = ipn(i);
+  if (n === lo || n === hi) t.no(at, `${i} 在 /${m} 裡是${n === hi ? '廣播' : '網路'}位址，不能給電腦用。`, 'badip', { a, i, m });
+}
+function oneWay(c, t, a, b) {
+  const [ai, am, gw] = c.ip[a], bi = c.ip[b][0];
+  okIp(c, t, a); okIp(c, t, b, a);
+  if (same(ai, am, bi)) { const [sw, v] = enter(c, t, a); return deliver(c, t, sw, v, b); }
+  if (!same(ai, am, gw)) t.no(a === 's2ip' ? 's2' : a, `${NAMES[a]} 是 ${ai}/${am}，Gateway ${gw} 不在自己的網段，找不到它。`, 'gwout', { a, ai, am, gw });
+  let [sw, v] = enter(c, t, a); const v0 = v;
+  if (sw === 's2') { v = cross(c, t, 's2', v); }
+  const tag = egress(t, 's1', c.up, v, 'S1 Fa0/5');
+  t.go('up', tag === null ? '往 R1 的線，沒貼標籤' : `往 R1 的線，貼著標籤 ${tag}`, tag);
+  if (!c.r1.on) t.no('r1', 'R1 的 Fa0/0 還是 shutdown，整條線是斷的。', 'r1down', { tag });
+  const sub = c.r1.subs.find(s => tag === null ? s.nat : s.enc === tag);
+  if (!sub) tag === null ? t.no('r1', '封包沒貼標籤，R1 沒有 native 子介面，只能交給沒有 IP 的 Fa0/0，丟掉。', c.up.mode === 'access' ? 'upacc' : 'subnat', { v }) : t.no('r1', `R1 沒有子介面在處理標籤 ${tag}，丟掉。`, 'subenc', { tag });
+  if (sub.ip !== gw) t.no('r1', `${NAMES[a]} 要找的是 ${gw}，但 R1 的 Fa0/0${sub.n} 是 ${sub.ip}，沒有人回答。`, v !== v0 ? 'shift' : 'gwwrong', { v: v0, to: v, a, gw });
+  t.go('r1', `R1 的 Fa0/0${sub.n} 收到，查路由表`);
+  const out = c.r1.subs.find(s => same(s.ip, s.m, bi));
+  if (!out) t.no('r1', `R1 沒有任何子介面的網段包含 ${bi}，不知道往哪送。`, 'noroute', { b, bi });
+  const t2 = out.nat ? null : out.enc;
+  t.go('up', t2 === null ? '回到同一條線，這次不貼標籤（native）' : `改貼標籤 ${t2}，走回同一條線`, t2);
+  const v2 = ingress(c, t, 's1', c.up, t2, 'S1 Fa0/5', out.enc);
+  t.go('s1', `S1 收到，放進 ${V(v2)}`);
+  deliver(c, t, 's1', v2, b);
+}
+const ping = (a, b) => c => {
+  const f = trace(c, t => oneWay(c, t, a, b)); if (!f.ok) return f;
+  const r = trace(c, t => oneWay(c, t, b, a));
+  if (r.ok) { f.steps.push({ at: a, ok: true, msg: `回應也送到了，${NAMES[a]} ping 成功`, sum: true }); f.reply = r.steps; return f; }
+  return { ...r, steps: [...f.steps, ...r.steps.map(s => ({ ...s, msg: '回應：' + s.msg, raw: s.msg }))], ctx: { ...r.ctx, back: b } };
+};
+const bcast = (a, b) => c => trace(c, t => { const [sw, v] = enter(c, t, a); deliver(c, t, sw, v, b); });
+const vlan1 = sw => c => trace(c, t => { t.go(sw, `${SW[sw]} 上有 ${V(1)} 的廣播`); const tag = egress(t, sw, c.ln[sw], 1, `${SW[sw]} Fa0/23-24`); t.go('link', 'VLAN 1 的廣播跑上 trunk 了', tag ?? 1); });
+const hop = c => trace(c, t => {
+  t.go('pc1', '駭客在 PC1 送出貼了兩層標籤的封包：外層 12，內層 99', '12+99');
+  t.go('s1', '從 VLAN 12 的端口進到 S1', '12+99');
+  const p = c.ln.s1, tag = egress(t, 's1', p, 12, 'S1 Fa0/23-24');
+  if (tag === null) {
+    t.go('link', 'VLAN 12 是 native，S1 撕掉外層標籤，露出裡面的 99', 99);
+    const v = ingress(c, t, 's2', c.ln.s2, 99, 'S2 Fa0/23-24', 99);
+    t.go('s2', `S2 看到標籤 ${v}，放進網管 VLAN，駭客跳過來了`);
+  } else { t.go('link', '外層標籤 12 還在，裡面的 99 沒有露出來', '12+99'); t.no('s2', 'S2 看外層標籤，照樣放進 VLAN 12，到不了網管 VLAN。', 'hopfail'); }
+});
+const untag = c => trace(c, t => {
+  for (const s of ['s1', 's2']) { const n = c.ln[s].nat; if (n !== 99) t.no(s, `${SW[s]} 把沒貼標籤的封包當成 VLAN ${n}，不是 99。`, 'nat99', { n, s }); t.go(s, `${SW[s]} 的 native 是 99`); }
+});
+
+// 失敗原因：[為什麼, 往哪裡查]
+const WHY = {
+  apart: x => ['一個 VLAN 就是一個廣播網域。交換機只會把封包送到同一個 VLAN 的端口，插在同一台交換機上也一樣，不同 VLAN 就像兩台不相連的交換機。', `${NAMES[x.dst]} 接的端口指派到哪個 VLAN。實機用 show vlan brief 看。`],
+  acclink: x => [`Access 端口只能屬於一個 VLAN。兩台交換機之間用 access，等於整條線只給 VLAN ${x.acc} 用，其他部門都過不去。`, `${x.label} 的模式。要讓好幾個 VLAN 共用一條線，該用哪一種？`],
+  acctag: x => [`線的一端是 trunk，會貼標籤；另一端是 access，只收一般封包。兩端說的話不一樣，標籤 ${x.tag} 就沒人看得懂。`, `${x.label} 的模式，兩端要一起改。實機用 show int trunk，兩台都要看得到這條線。`],
+  allow: x => x.v === 1 ? ['這個封包在 VLAN 1，代表電腦的端口還是出廠預設值，沒有分到部門。不要把 1 加進名單，VLAN 1 本來就不該上 trunk。', '這台電腦接的端口，access vlan 是不是還在 1。'] : x.v === 3 ? WHY.subenc({ tag: 13 }) : x.list !== ALL && x.list.length === 1 && x.list[0] === 14 ? ['switchport trunk allowed vlan 14 是「整份名單換成 14」，不是加上 14。原本的 12、13、99 都被蓋掉了，所以其他部門突然斷線。', 'trunk 的指令，想想少了哪一個字。'] : [`Trunk 的 allowed vlan 是一份通行名單，不在名單上的 VLAN 會被丟掉，而且不會有錯誤訊息。${x.v === 99 ? 'native VLAN 只是不貼標籤，一樣要在名單裡才能過。' : ''}`, `${x.label} 的 allowed vlan 有沒有 ${x.v}。實機用 show int trunk 看。`],
+  nodb: x => [`交換機的 vlan database 就像分機名冊，名冊上沒有 ${x.v}，收到 ${x.v} 的封包就不處理。就算 ${SW[x.sw]} 自己沒有接這個部門的電腦，只要封包要經過它，就得建這個 VLAN。`, `${SW[x.sw]} 的 vlan database。實機用 show vlan brief 看。`],
+  shift: x => [`封包原本屬於 VLAN ${x.v}，因為在線上沒貼標籤，對面只能照自己的 native 猜，猜成了 VLAN ${x.to}。兩端對「沒貼標籤」的認定不一樣，封包就進錯部門。`, 'Fa0/23-24 兩端的模式和 native VLAN 有沒有一致。實機會跳出 NATIVE_VLAN_MISMATCH。'],
+  nat99: x => [`${x.n === 1 ? 'VLAN 1 是出廠預設值，每台交換機都一樣，太好猜。' : 'VLAN 12 是一般員工在用的，拿來當 native 會讓員工電腦有機會跳到別的 VLAN。'}這個 LAB 規定用網管 VLAN 99 當 native，兩端都要改。`, `${SW[x.s]} 的 native vlan。`],
+  r1down: () => ['路由器的端口出廠預設是 shutdown，跟交換機相反。實體端口 Fa0/0 沒開，上面切出來的子介面也全部不通。', 'R1 的 Fa0/0 有沒有打 no shutdown。實機用 show ip int brief 看。'],
+  upacc: () => ['R1 靠標籤分辨封包屬於哪個 VLAN。S1 這端用 access 端口，送出去的封包沒有標籤，R1 就交給 Fa0/0 本體，可是本體沒有設 IP。', 'S1 接 R1 的 Fa0/5 是什麼模式。'],
+  subnat: () => ['VLAN 99 是 native，走 trunk 時不貼標籤。R1 的子介面只寫 encapsulation dot1q 99，就只會等「貼著 99」的封包，沒貼的不會收。', 'R1 的 Fa0/0.99，encapsulation 後面少了什麼。'],
+  subenc: x => ['子介面 fa0/0.3 的「.3」只是編號，隨便取都可以。真正決定它處理哪個 VLAN 的，是 encapsulation dot1q 後面的數字。', `有沒有哪個子介面的 dot1q 是 ${x.tag}。`],
+  gwout: x => { const [lo, hi] = net(x.ai, x.am), z = n => n % 256; return [`/${x.am} 代表 ${NAMES[x.a]} 的網段只有 .${z(lo)} 到 .${z(hi)}。要去別的網段得先把封包交給 Gateway，可是 Gateway 本身也在別的網段，電腦連它都找不到。`, `${NAMES[x.a]} 的 IP 和 Gateway，兩個要在同一個網段裡，Gateway 要填自己 VLAN 的子介面 IP。`]; },
+  gwwrong: x => [`電腦會在自己的 VLAN 裡找 ${x.gw}，可是那個 VLAN 裡沒有設備用這個 IP，封包交不出去。`, `${NAMES[x.a]} 的 Gateway，要跟 R1 上自己 VLAN 的子介面 IP 一樣。`],
+  badip: x => { const [lo, hi] = net(x.i, x.m); return [`網段的第一個位址代表網路本身，最後一個是廣播位址。/${x.m} 從 .${lo % 256} 到 .${hi % 256}，這兩個都不能給電腦。`, `${NAMES[x.a]} 的 IP，選中間可用的。`]; },
+  noroute: x => [`R1 只認得自己子介面所在的網段。${x.bi} 不在任何一個子介面的範圍裡，路由表查不到就丟掉。`, `${NAMES[x.b]} 的 IP 有沒有落在自己 VLAN 的網段裡。`]
+};
+const LEAK = {
+  bcast: ['兩台電腦在同一個 VLAN，就會收到彼此的廣播，像 ARP 這種「誰是某某 IP」的喊話。部門沒有真的隔開，中毒或被監聽時會互相影響。', '兩台電腦的端口是不是被指派到同一個 VLAN。'],
+  native: ['網管的封包在線上沒貼標籤，S2 的 native 是 12，就把它當成 RD 的封包，廣播給 RD 的電腦。這就是 native VLAN mismatch 的危險。', 'Fa0/23-24 兩端的 native vlan。'],
+  vlan1: ['Trunk 沒有限制時會放行全部 VLAN。沒有人在用的 VLAN 1 廣播也會佔用這條線，對面的人還多了一條可以鑽的路。', '送出這端的 allowed vlan，只留 LAB 真的用到的。'],
+  hop: ['這叫 VLAN hopping。S1 送出 native VLAN 的封包時會撕掉標籤，但只撕最外面那層。駭客剛好在 native VLAN 裡，內層的 99 就露出來，S2 信以為真。', 'S1 的 native vlan，不要跟一般電腦用同一個號碼。']
+};
+const why = r => { const [a, b] = r.r.ok ? LEAK[r.leak] : WHY[r.r.code](r.r.ctx); return [r.r.ctx?.back && !r.r.ok ? `去的時候通了，但 ping 要有來有回，${NAMES[r.r.ctx.back]} 的回應送不回來。${a}` : a, b]; };
+
+const L3 = [12, 13, 99], v = (...n) => n.map(x => [String(x), `VLAN ${x}`]);
+const LISTS = [['12,13', '12,13'], ['12,99', '12,99'], ['12,13,99', '12,13,99'], ['all', '全部（預設）']];
+const lst = s => s === 'all' ? ALL : s.split(',').map(Number);
+const only14 = c => { c.ln.s1.allow = [...L3]; c.ln.s2.allow = [...L3]; c.db.s1 = [1, ...L3]; c.db.s2 = [1, ...L3]; };
+const acc = (p, x) => ['int ' + p, 'switchport mode access', 'switchport access vlan ' + x];
+const LINK = [['a1', 'access VLAN 1'], ['a12', 'access VLAN 12'], ['t', 'trunk']];
+const port = x => x === 't' ? { mode: 'trunk', allow: [...L3], nat: 99 } : { mode: 'access', acc: +x.slice(1) };
+const linkCmd = x => x === 't' ? ['int range fa 0/23-24', 'switchport mode trunk', 'switchport trunk allowed vlan 12,13,99', 'switchport trunk native vlan 99'] : acc('range fa 0/23-24', x.slice(1));
+const T = (n, want, f, leak) => ({ n, want, f, leak });
+const N1 = ['設定 VLAN', '文章/資安網路技術/lab流程/2026-12-20-設定-vlan'], N2 = ['VLAN 與 Trunk', '文章/資安網路技術/vlan-與-trunk'];
+
+// ctl：[鍵, 裝置, 說明, 選項, 指令]；cfg 把選項套進 good()
+const LEVELS = [
+  { name: '分好部門', one: true, parts: ['pc1', 'pc2', 'pc3', 'pc4'], names: { pc1: 'RD', pc2: 'Sales', pc3: 'RD', pc4: 'Sales' },
+    brief: '四台電腦都插在 S1。PC1 已經在 VLAN 12（RD），PC2 在 VLAN 13（Sales）。把 PC3 分到 RD、PC4 分到 Sales，兩個部門要互相隔開。',
+    init: { p3: '13', p4: '1' },
+    ctl: [['p3', 'S1', 'Fa0/12（接 PC3）的 access vlan', v(1, 12, 13, 99), x => acc('fa 0/12', x)], ['p4', 'S1', 'Fa0/16（接 PC4）的 access vlan', v(1, 12, 13, 99), x => acc('fa 0/16', x)]],
+    cfg: (c, s) => { c.sw.pc3 = c.sw.pc4 = 's1'; c.pv.pc3 = +s.p3; c.pv.pc4 = +s.p4; c.db.s1 = [1, ...L3]; },
+    tests: [T('PC1 ping PC3（都是 RD）', true, ping('pc1', 'pc3')), T('PC2 ping PC4（都是 Sales）', true, ping('pc2', 'pc4')), T('PC2 的廣播傳到 PC3', false, bcast('pc2', 'pc3'), 'bcast'), T('PC1 的廣播傳到 PC4', false, bcast('pc1', 'pc4'), 'bcast')],
+    hint: '同部門要用同一個 VLAN 號碼。交換機的端口出廠時全部在 VLAN 1。',
+    learn: '一個 VLAN 就是一個廣播網域，也對應一個 IP 子網段。Access 端口只屬於一個 VLAN，接電腦或伺服器。', cmp: '插在同一台交換機不代表同一個網路，看的是端口在哪個 VLAN。', note: N1 },
+  { name: '接通兩台', parts: ['pc1', 'pc2', 'pc3', 'pc4'],
+    brief: 'RD 和 Sales 都有人坐在另一台交換機 S2。兩台交換機之間的線已經插好，請讓兩個部門都能跨過去，又不會混在一起。',
+    init: { a: 'a1', b: 'a12' },
+    ctl: [['a', 'S1', 'Fa0/23-24 的模式', LINK, linkCmd], ['b', 'S2', 'Fa0/23-24 的模式', LINK, linkCmd]],
+    cfg: (c, s) => { only14(c); c.ln.s1 = port(s.a); c.ln.s2 = port(s.b); },
+    tests: [T('PC1 ping PC3（RD 跨交換機）', true, ping('pc1', 'pc3')), T('PC2 ping PC4（Sales 跨交換機）', true, ping('pc2', 'pc4')), T('PC1 的廣播傳到 PC4', false, bcast('pc1', 'pc4'), 'bcast')],
+    hint: '一條線要帶兩個 VLAN，封包就得貼標籤才分得出來。兩端都要設。',
+    learn: 'Trunk 讓多個 VLAN 走同一條線。802.1Q 會在封包裡插入 4 bytes 的標籤，寫明是哪個 VLAN，對面的交換機看標籤分配。', cmp: '設成 trunk 的端口不會出現在 show vlan brief，要用 show int trunk 看。', note: N2 },
+  { name: '通行名單', parts: ['pc1', 'pc2', 'pc3', 'pc4', 'mg'],
+    brief: 'mgmt server 要能管理 S2，RD 和 Sales 也要照常通。Trunk 只放行 LAB 用到的 VLAN，沒人用的 VLAN 1 不要上線。',
+    init: { a: '12,13', b: 'all' },
+    ctl: [['a', 'S1', 'Fa0/23-24 的 allowed vlan', LISTS, x => ['int range fa 0/23-24', x === 'all' ? 'no switchport trunk allowed vlan' : 'switchport trunk allowed vlan ' + x]], ['b', 'S2', 'Fa0/23-24 的 allowed vlan', LISTS, x => ['int range fa 0/23-24', x === 'all' ? 'no switchport trunk allowed vlan' : 'switchport trunk allowed vlan ' + x]]],
+    cfg: (c, s) => { only14(c); c.ln.s1.allow = lst(s.a); c.ln.s2.allow = lst(s.b); },
+    tests: [T('PC1 ping PC3（RD）', true, ping('pc1', 'pc3')), T('PC2 ping PC4（Sales）', true, ping('pc2', 'pc4')), T('mgmt server ping S2 網管 IP', true, ping('mg', 's2ip')), T('S1 的 VLAN 1 廣播跑上 trunk', false, vlan1('s1'), 'vlan1'), T('S2 的 VLAN 1 廣播跑上 trunk', false, vlan1('s2'), 'vlan1')],
+    hint: '數一數現在有哪幾個部門要過這條線，別漏了網管。',
+    learn: 'Trunk 預設放行全部 VLAN。用 switchport trunk allowed vlan 12,13,99 只留必要的。封包送出和收進都會查名單，所以兩端都要設。', cmp: '你的複習筆記特別寫過：不要漏掉 99。', note: N1 },
+  { name: '沒貼標籤', parts: ['pc1', 'pc3', 'mg'],
+    brief: '有人動過 trunk 的 native vlan，網管的封包跑錯部門了。照 LAB 規劃，沒貼標籤的封包兩端都要當成網管 VLAN 99。',
+    init: { a: '99', b: '12' },
+    ctl: [['a', 'S1', 'Fa0/23-24 的 native vlan', v(1, 12, 99), x => ['int range fa 0/23-24', 'switchport trunk native vlan ' + x]], ['b', 'S2', 'Fa0/23-24 的 native vlan', v(1, 12, 99), x => ['int range fa 0/23-24', 'switchport trunk native vlan ' + x]]],
+    cfg: (c, s) => { only14(c); c.ln.s1.nat = +s.a; c.ln.s2.nat = +s.b; },
+    tests: [T('mgmt server ping S2 網管 IP', true, ping('mg', 's2ip')), T('PC1 ping PC3（RD）', true, ping('pc1', 'pc3')), T('mgmt server 的廣播傳到 PC3', false, bcast('mg', 'pc3'), 'native'), T('駭客從 PC1 用兩層標籤跳進網管 VLAN', false, hop, 'hop'), T('沒貼標籤的封包，兩端都當成 VLAN 99', true, untag)],
+    hint: '兩端要一樣還不夠，也不能跟一般電腦用同一個號碼。',
+    learn: 'Native VLAN 是 trunk 上不貼標籤的那個 VLAN，預設是 VLAN 1。兩端必須相同，而且不要讓一般電腦使用這個號碼。', cmp: '補充（筆記之外）：實機遇到 mismatch 時，生成樹有時會直接把這兩個 VLAN 擋住，看起來就是斷線。', note: N2 },
+  { name: '新部門報到', r1: true, parts: ['pc1', 'pc3', 'it', 'mg'],
+    brief: 'IT 部門的電腦接在 S2 的 Fa0/19，用 VLAN 14。S2 已經建好 VLAN 14，R1 的子介面也設好了。讓 IT PC 連到它的 Gateway，再 ping 到 mgmt server，原本的部門不能斷線。',
+    init: { p: '1', t: 'none', d: 'no', u: '12,13,99' },
+    ctl: [['p', 'S2', 'Fa0/19（接 IT PC）的 access vlan', v(1, 14), x => acc('fa 0/19', x)], ['t', 'S1、S2', 'Fa0/23-24 再打一行指令', [['none', '不打'], ['set', 'allowed vlan 14'], ['add', 'allowed vlan add 14']], x => x === 'none' ? [] : ['int range fa 0/23-24', `switchport trunk allowed vlan ${x === 'add' ? 'add ' : ''}14`]], ['d', 'S1', 'vlan database', [['no', '沒有 VLAN 14'], ['yes', '建 VLAN 14']], x => x === 'yes' ? ['vlan 14', 'name IT', 'END'] : []], ['u', 'S1', 'Fa0/5（接 R1）的 allowed vlan', [['12,13,99', '12,13,99'], ['12,13,14,99', '12-14,99']], x => ['int fa 0/5', 'switchport trunk allowed vlan ' + (x === '12,13,99' ? x : '12-14,99')]]],
+    cfg: (c, s) => { c.pv.it = +s.p; const l = s.t === 'none' ? [...L3] : s.t === 'set' ? [14] : [12, 13, 14, 99]; c.ln.s1.allow = l; c.ln.s2.allow = l; if (s.d === 'no') c.db.s1 = [1, ...L3]; c.up.allow = lst(s.u); },
+    tests: [T('IT PC 經過 R1 ping 到 mgmt server', true, ping('it', 'mg')), T('PC3 ping PC1（RD 沒有斷線）', true, ping('pc3', 'pc1')), T('mgmt server ping S2 網管 IP', true, ping('mg', 's2ip'))],
+    hint: '跟著封包走一遍：S2 端口、trunk、S1、Fa0/5。S1 沒接 IT 電腦，但封包會經過它。',
+    learn: '加一個新 VLAN 要改的地方：沿路每台交換機的 vlan database、接電腦的端口、每一段 trunk 的 allowed。加名單一定要有 add，少了會把原本的全部蓋掉。', cmp: '複習筆記說的陷阱：VLAN 14 只接 S2，但要經過 S1 才到 R1，所以 S1 也要建。', note: N1 },
+  { name: '請 R1 轉接', r1: true, parts: ['pc1', 'pc2', 'pc3', 'pc4', 'mg'],
+    brief: '不同部門要互通，得經過路由器 R1。R1 只用一條線接 S1 的 Fa0/5，把這條線設好，讓 RD 能 ping 到 Sales 和 mgmt server。',
+    init: { u: 'a12', r: 'off', e: '3', n: 'no' },
+    ctl: [['u', 'S1', 'Fa0/5（接 R1）的模式', [['a12', 'access VLAN 12'], ['t', 'trunk']], x => x === 't' ? ['int fa 0/5', 'switchport mode trunk', 'switchport trunk allowed vlan 12,13,99', 'switchport trunk native vlan 99'] : acc('fa 0/5', 12)], ['r', 'R1', 'Fa0/0 實體端口', [['off', 'shutdown（預設）'], ['on', 'no shutdown']], x => ['int fa 0/0', 'no ip address', x === 'on' ? 'no shutdown' : 'shutdown']], ['e', 'R1', 'Fa0/0.3（Sales 的 Gateway）', [['3', 'dot1q 3'], ['13', 'dot1q 13']], x => ['int fa 0/0.3', 'encapsulation dot1q ' + x, 'ip address 10.1.13.30 255.255.255.248']], ['n', 'R1', 'Fa0/0.99（網管的 Gateway）', [['no', 'dot1q 99'], ['yes', 'dot1q 99 native']], x => ['int fa 0/0.99', 'encapsulation dot1q 99' + (x === 'yes' ? ' native' : ''), 'ip address 10.1.99.254 255.255.255.0']]],
+    cfg: (c, s) => { only14(c); c.up = s.u === 't' ? port('t') : { mode: 'access', acc: 12 }; c.r1.on = s.r === 'on'; c.r1.subs = c.r1.subs.filter(x => x.enc !== 14); c.r1.subs[1].enc = +s.e; c.r1.subs[2].nat = s.n === 'yes'; },
+    tests: [T('PC1（RD）ping PC2（Sales）', true, ping('pc1', 'pc2')), T('PC3（RD）ping PC4（Sales）', true, ping('pc3', 'pc4')), T('PC1（RD）ping mgmt server', true, ping('pc1', 'mg'))],
+    hint: '子介面的編號只是名字，dot1q 後面才是 VLAN。路由器的端口出廠是關著的。',
+    learn: '單臂路由：R1 把一個實體端口切成多個子介面，每個子介面處理一個 VLAN 的標籤，它的 IP 就是那個 VLAN 的 Gateway。封包從同一條線進來，換一張標籤再從同一條線出去。', cmp: 'PC3 和 PC4 都在 S2，互 ping 也要繞到 R1 再回來。', note: N1 },
+  { name: '填對分機', r1: true, parts: ['pc1', 'pc2', 'pc3', 'pc4'],
+    brief: '交換機和 R1 都設好了，這次是電腦填錯。RD 是 10.1.12.16/28、Gateway 10.1.12.30；Sales 是 10.1.13.24/29、Gateway 10.1.13.30。',
+    init: { i3: '10.1.12.33', g3: '10.1.12.254', i4: '10.1.13.31', g4: '10.1.12.30' },
+    ctl: [['i3', 'PC3', 'RD 電腦的 IP（/28）', ['10.1.12.18', '10.1.12.31', '10.1.12.33'].map(x => [x, x])], ['g3', 'PC3', '預設 Gateway', ['10.1.12.30', '10.1.12.29', '10.1.12.254'].map(x => [x, x])], ['i4', 'PC4', 'Sales 電腦的 IP（/29）', ['10.1.13.26', '10.1.13.31', '10.1.13.33'].map(x => [x, x])], ['g4', 'PC4', '預設 Gateway', ['10.1.12.30', '10.1.13.30'].map(x => [x, x])]],
+    cfg: (c, s) => { only14(c); c.up.allow = [...L3]; c.r1.subs = c.r1.subs.filter(x => x.enc !== 14); c.ip.pc3 = [s.i3, 28, s.g3]; c.ip.pc4 = [s.i4, 29, s.g4]; },
+    tests: [T('PC3 ping PC1（同部門）', true, ping('pc3', 'pc1')), T('PC4 ping PC2（同部門）', true, ping('pc4', 'pc2')), T('PC3 ping PC2（跨部門）', true, ping('pc3', 'pc2')), T('PC4 ping PC1（跨部門）', true, ping('pc4', 'pc1'))],
+    hint: '/28 一塊有 16 個位址，10.1.12.16/28 是 .16 到 .31。/29 一塊 8 個，10.1.13.24/29 是 .24 到 .31。頭尾兩個不能用。',
+    learn: '電腦先看目的 IP 是不是同網段：是，就直接送；不是，就交給 Gateway。所以 Gateway 一定要在自己的網段裡，而且要是 R1 上自己 VLAN 的子介面 IP。', cmp: '同部門通、跨部門不通，先查 Gateway。', note: N1 },
+  { name: '總檢修', r1: true, parts: ['pc1', 'pc2', 'pc3', 'pc4', 'it', 'mg'],
+    brief: '整個 LAB 都接好了，卻到處不通。六個設定裡有幾個是錯的，照你筆記的檢查順序，一段一段找出來。',
+    init: { p: '13', d: 'no', a: '12,13,14,99', n: '1', r: 'on', g: '10.1.99.254' },
+    ctl: [['p', 'S2', 'Fa0/11（接 PC3）的 access vlan', v(1, 12, 13), x => acc('fa 0/11', x)], ['d', 'S1', 'vlan database', [['no', '沒有 VLAN 14'], ['yes', '有 VLAN 14']], x => x === 'yes' ? ['vlan 14', 'name IT', 'END'] : []], ['a', 'S1', 'Fa0/23-24 的 allowed vlan', [['12,13,99', '12,13,99'], ['12,13,14,99', '12-14,99']], x => ['int range fa 0/23-24', 'switchport trunk allowed vlan ' + (x === '12,13,99' ? x : '12-14,99')]], ['n', 'S2', 'Fa0/23-24 的 native vlan', v(1, 99), x => ['int range fa 0/23-24', 'switchport trunk native vlan ' + x]], ['r', 'R1', 'Fa0/0 實體端口', [['off', 'shutdown'], ['on', 'no shutdown']], x => ['int fa 0/0', x === 'on' ? 'no shutdown' : 'shutdown']], ['g', 'PC4', '預設 Gateway', [['10.1.13.30', '10.1.13.30'], ['10.1.99.254', '10.1.99.254']]]],
+    cfg: (c, s) => { c.pv.pc3 = +s.p; if (s.d === 'no') c.db.s1 = [1, ...L3]; c.ln.s1.allow = lst(s.a); c.ln.s2.nat = +s.n; c.r1.on = s.r === 'on'; c.ip.pc4[2] = s.g; },
+    tests: [T('PC1 ping PC3（RD）', true, ping('pc1', 'pc3')), T('mgmt server ping S2 網管 IP', true, ping('mg', 's2ip')), T('PC1（RD）ping PC4（Sales）', true, ping('pc1', 'pc4')), T('IT PC ping mgmt server', true, ping('it', 'mg')), T('PC4 的廣播傳到 PC3', false, bcast('pc4', 'pc3'), 'bcast')],
+    hint: '先修同 VLAN，再修網管，最後看跨 VLAN。被擋在哪一台，就先查那一台。',
+    learn: '檢查順序：端口在對的 VLAN、trunk 名單和 native 對不對、沿路的 database 都有、R1 端口開著，最後看電腦的 IP 和 Gateway。先 ping 自己的 Gateway，可以把問題切成兩半。', cmp: '對應的檢查指令：show vlan brief、show int trunk、show ip int brief。', note: N1 }
+];
+const start = l => ({ ...l.init });
+const conf = (l, s) => { const c = good(); l.cfg(c, s); return c; };
+const judge = (l, s) => { const c = conf(l, s); return l.tests.map(t => { const r = t.f(c); return { n: t.n, want: t.want, leak: t.leak, r, pass: r.ok === t.want }; }); };
+
+{
+const $ = i => document.getElementById(i), BLOG = 'https://tt22279738.github.io/study-blog/', KEY = 'vlan-operator-v1', LAST = LEVELS.length - 1;
+let cur = 0, st = start(LEVELS[0]), tries = 0, hint = false, res = null, busy = false, skip = false, best = {}, run_ = 0, got = 0;
+try { best = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} };
+const wide = () => matchMedia('(min-width:820px)').matches, calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---- 場景 400 x 300；部門顏色跟 LAB 筆記的拓樸圖一樣 ----
+const K = '#1b2b30', COL = { 1: '#aab4b6', 3: '#aab4b6', 12: '#3fb950', 13: '#e879b9', 14: '#58a6ff', 99: '#e3a72f' };
+const T = (x, y, t, s = 13, f = K, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${f};font-size:${s}px">${t}</text>`;
+const R = (x, y, w, h, f, r = 0, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="fill:${f}" ${e}/>`;
+const O = `stroke="${K}" stroke-width="2.5"`;
+const POS = { pc1: [272, 232], pc2: [356, 232], pc3: [44, 232], pc4: [128, 232], it: [54, 44], mg: [362, 44] };
+const ONE = { pc1: [44, 232], pc2: [128, 232], pc3: [272, 232], pc4: [356, 232] };
+let P = {};
+const wire = (x1, y1, x2, y2, cs, d = 0) => { const n = cs.length, w = n > 1 ? 3.4 : 5, g = 4; let h = `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K}" stroke-width="${n * g + 4}"/>`; const L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / L, ny = (x2 - x1) / L; cs.forEach((c, i) => { const o = (i - (n - 1) / 2) * g; h += `<path d="M${x1 + nx * o} ${y1 + ny * o}L${x2 + nx * o} ${y2 + ny * o}" stroke="${COL[c]}" stroke-width="${w}" ${d ? 'stroke-dasharray="5 6"' : ''}/>`; }); return h; };
+const face = (x, y, ok = true) => `<circle cx="${x - 7}" cy="${y}" r="2.4" fill="${K}"/><circle cx="${x + 7}" cy="${y}" r="2.4" fill="${K}"/><path d="M${x - 5} ${ok ? y + 5 : y + 9}q5 ${ok ? 6 : -6} 10 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
+const pc = (x, y, name, dept, v) => R(x - 9, y + 16, 18, 9, '#8a9a9e') + R(x - 17, y + 23, 34, 5, K, 2) + R(x - 25, y - 20, 50, 38, COL[v], 7, O) + R(x - 19, y - 14, 38, 26, '#fff', 4) + face(x, y - 4) + T(x, y + 44, name, 13, '#fff') + T(x, y + 60, dept, 13, '#fff');
+const server = (x, y, v) => R(x - 19, y - 32, 38, 58, COL[v], 6, O) + R(x - 14, y - 26, 28, 24, '#fff', 4) + face(x, y - 18) + R(x - 12, y + 5, 24, 4, K, 2) + R(x - 12, y + 13, 24, 4, K, 2);
+// 交換機畫成接線台，插孔就是 vlan database
+const board = (x, w, name, db) => R(x, 112, w, 62, '#8a4b2c', 9, O) + R(x + 6, 118, w - 12, 20, '#f7e7c6', 4) + T(x + w / 2, 133, name, 14) + db.map((v, i) => { const cx = x + w / 2 + (i - (db.length - 1) / 2) * 29; return `<circle cx="${cx}" cy="156" r="12.5" fill="${COL[v]}" stroke="#f0cf7a" stroke-width="2.5"/>` + T(cx, 160.500, v); }).join('');
+const router = (x, y, on) => `<path d="M${x - 34} ${y - 12}v24a34 12 0 0 0 68 0v-24z" fill="${on ? '#3b8fb0' : '#8b989b'}" ${O}/><ellipse cx="${x}" cy="${y - 12}" rx="34" ry="12" fill="${on ? '#6fc3e0' : '#b4bfc1'}" ${O}/>` + (on ? face(x, y + 5) : `<path d="M${x - 12} ${y + 5}h9m6 0h9" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>` + T(x + 46, y + 2, 'z z', 14, 'var(--ink)')) + T(x, y - 30, on ? 'R1' : 'R1 shutdown', 13, 'var(--ink)');
+const girl = (x, y, ok) => R(x - 24, y + 30, 48, 50, '#ff6b4a', 16, O) + `<circle cx="${x}" cy="${y + 8}" r="25" fill="#4a2a20" ${O}/><circle cx="${x}" cy="${y - 20}" r="10" fill="#4a2a20" ${O}/><ellipse cx="${x}" cy="${y + 13}" rx="18" ry="17" fill="#ffd9b8"/><path d="M${x - 18} ${y + 7}q14-2 20-12q6 10 16 12q-6-16-18-16t-18 16z" fill="#4a2a20"/>` + face(x, y + 13, ok) + `<path d="M${x - 24} ${y + 10}a24 24 0 0 1 48 0" fill="none" stroke="#e3a72f" stroke-width="4"/>` + R(x - 29, y + 5, 10, 16, '#e3a72f', 4, O) + R(x + 19, y + 5, 10, 16, '#e3a72f', 4, O) + `<path d="M${x - 24} ${y + 21}q2 11 14 10" fill="none" stroke="${K}" stroke-width="2.5"/>`;
+const sprite = `<g id="pk"><rect x="-19" y="-13" width="38" height="26" rx="5" fill="#fff" ${O}/><path d="M-17-10L0 2L17-10" fill="#ffe2d8" ${O} stroke-linejoin="round"/><g id="tg"></g><g id="mk"></g></g>`;
+const cols = p => p.mode === 'access' ? [p.acc] : p.allow === ALL ? [1, 12, 13, 99] : p.allow;
+function scene() {
+  const l = LEVELS[cur], c = conf(l, st), pos = l.one ? ONE : POS, dept = v => DEPT[v] ? `${v} ${DEPT[v]}` : v;
+  const db = s => c.db[s].filter(v => v !== 1 && (v !== 14 || l.parts.includes('it') || l.name === '總檢修')), ltop = 112, lbot = 174;
+  P = { s1: l.one ? [200, 143] : [322, 143], s2: [78, 143], link: [200, 143], up: [262, 82], r1: [226, 48] };
+  for (const k of l.parts) P[k] = [pos[k][0], pos[k][1] - 2];
+  let h = R(-600, 260, 1600, 300, 'var(--floor)') + `<path d="M-600 260h1600" stroke="${K}" stroke-width="3"/>`;
+  const sx = { pc1: 292, pc2: 350, pc3: 50, pc4: 108 };
+  for (const k of l.parts) { const [x, y] = pos[k]; h += y > 150 ? wire(x, y - 14, l.one ? x + (200 - x) * .25 : sx[k], lbot, [c.pv[k]]) : wire(x, y + 24, k === 'it' ? 62 : 356, ltop, [c.pv[k]]); }
+  if (l.r1) h += wire(232, 62, 286, ltop, cols(c.up), !c.r1.on) + router(226, 48, c.r1.on);
+  if (l.one) h += R(50, 22, 300, 66, '#fff', 8, O) + [[12, 68, 48], [13, 212, 48], [99, 68, 74], [1, 212, 74]].map(([v, x, y]) => `<circle cx="${x + 6}" cy="${y - 5}" r="8" fill="${COL[v]}" ${O}/>` + T(x + 22, y, `VLAN ${dept(v)}`, 14, K, 'start')).join('') + board(50, 300, 'S1', db('s1'));
+  else {
+    const a = c.ln.s1, b = c.ln.s2, half = (x1, x2, p) => wire(x1, 143, x2, 143, cols(p));
+    h += half(140, 200, b) + half(200, 260, a) + `<path d="M200 128v30" stroke="${K}" stroke-width="3"/>`;
+    if (a.mode === 'trunk' && b.mode === 'trunk') h += R(155, 90, 90, 34, '#fff', 6) + T(200, 104, a.nat === b.nat ? `native ${a.nat}` : 'native 不同', 13, a.nat === b.nat ? K : '#b5291a') + T(200, 119, a.nat === b.nat ? '不貼標籤' : `${b.nat} ／ ${a.nat}`, 13, a.nat === b.nat ? '#4d6167' : '#b5291a');
+    else h += R(155, 98, 90, 22, '#fff', 6) + T(200, 114, a.mode === b.mode ? 'access' : '兩端不同', 13, a.mode === b.mode ? K : '#b5291a');
+    h += board(12, 132, 'S2', db('s2')) + board(256, 132, 'S1', db('s1'));
+  }
+  h += girl(200, l.one ? 204 : 212, !res || won());
+  for (const k of l.parts) { const [x, y] = pos[k]; if (k === 'mg') h += server(x, y, 99) + T(x - 26, y - 14, 'mgmt', 13, 'var(--ink)', 'end') + T(x - 26, y + 2, 'server', 13, 'var(--ink)', 'end'); else if (k === 'it') h += R(x - 25, y - 20, 50, 38, COL[c.pv.it], 7, O) + R(x - 19, y - 14, 38, 26, '#fff', 4) + face(x, y - 4) + T(x + 32, y - 6, 'IT PC', 13, 'var(--ink)', 'start') + T(x + 32, y + 10, dept(c.pv.it), 13, 'var(--ink)', 'start'); else h += pc(x, y, NAMES[k], dept(c.pv[k]), c.pv[k]); }
+  $('sv').innerHTML = h + sprite; $('pk').style.opacity = 0;
+}
+const move = k => { const p = P[k] || P.s1; $('pk').style.opacity = 1; $('pk').style.transform = `translate(${p[0]}px,${p[1]}px)`; };
+const tag = t => { $('tg').innerHTML = t === undefined ? '' : t === null ? R(-29, 15, 58, 18, '#fff', 5, O) + T(0, 28.500, '沒標籤') : String(t).split('+').map((v, i, a) => { const x = (i - (a.length - 1) / 2) * 34; return R(x - 16, 14, 32, 20, COL[v] || '#fff', 5, O) + T(x, 29, v, 14); }).join(''); };
+const mark = ok => $('mk').innerHTML = ok == null ? '' : `<circle cx="18" cy="-15" r="12" fill="${ok ? '#1c8a57' : '#d23c22'}" stroke="#fff" stroke-width="2.5"/><path d="${ok ? 'M12-15l4 5l8-9' : 'M13-20l10 10m0-10l-10 10'}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+
+// ---- 介面 ----
+const cap = (t, k) => { $('cap').innerHTML = `<b class="${k === true ? 'g' : k === false ? 'b' : ''}">${k === true ? '✓' : k === false ? '✕' : '›'}</b><span>${t}</span>`; };
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const whyBox = t => { const [a, b] = why(t); return `<p>${a}</p><p><b>往哪裡查：</b>${b}</p>`; };
+const last = t => t.r.steps.find(q => !q.ok) || t.r.steps.at(-1);
+const won = () => !!res && res.every(t => t.pass);
+function heads() {
+  $('nav').innerHTML = LEVELS.map((l, i) => `<button data-i="${i}" class="${best[i] ? 'done' : ''}" ${i === cur ? 'aria-current="true"' : ''} aria-label="第 ${i + 1} 關 ${l.name}，${best[i] ? best[i] + ' 顆星' : '未過關'}"><i>${i + 1}</i><em>${l.name}</em><s>${[1, 2, 3].map(n => `<b class="${best[i] >= n ? 'on' : ''}"></b>`).join('')}</s></button>`).join('');
+  $('score').textContent = `★ ${Object.values(best).reduce((a, b) => a + b, 0)} / ${LEVELS.length * 3}`;
+}
+function goals() {
+  $('ts').innerHTML = '<h3>要達成的事</h3>' + LEVELS[cur].tests.map(({ n, want }, i) => {
+    const r = res && res[i];
+    return `<li><b class="${r ? r.pass ? 'g' : 'b' : ''}">${r ? r.pass ? '✓' : '✕' : want ? '通' : '擋'}</b><div>${n}${r ? `<small>${last(r).msg}</small>${r.pass ? '' : `<details><summary>為什麼？</summary>${whyBox(r)}</details>`}` : want ? '' : '<small>這件事不該發生，要擋下來。</small>'}</div></li>`;
+  }).join('');
+}
+// ---- 封包紀錄：每一站、線上的標籤、判斷結果；改設定後仍保留，方便對照 ----
+let log = null;
+const chips = t => t === undefined ? '' : t === null ? '<b class="tg">沒標籤</b>' : String(t).split('+').map(v => `<b class="tg" style="background:${COL[v] || '#fff'}">標籤 ${v}</b>`).join('');
+const spot = (s, prev) => s.at === 'link' ? prev === 's2' ? 'S2 → S1' : 'S1 → S2' : s.at === 'up' ? prev === 'r1' ? 'R1 → S1' : 'S1 → R1' : NAMES[s.at] || s.at.toUpperCase();
+const rows = (steps, want) => `<ol>${steps.map((s, i) => `<li class="${s.ok ? '' : want ? 'x' : 'x w'}"><i>${i + 1}</i><b>${spot(s, i ? steps[i - 1].at : '')}</b><span>${chips(s.tag)}${s.raw || s.msg}</span><em>${s.ok ? '✓ 過' : '✕ 丟掉'}</em></li>`).join('')}</ol>`;
+function flow(r, want) {
+  const go = r.steps.filter(s => !s.raw && !s.sum), back = r.reply || r.steps.filter(s => s.raw);
+  return back.length ? `<h4>去程</h4>${rows(go, want)}<h4>回程</h4>${rows(back, want)}` : rows(go, want);
+}
+function logbook(live) {
+  const el = $('lg'); el.hidden = !log && !live;
+  if (live) { el.innerHTML = `<h3>封包紀錄</h3><p>${live.n}</p>${flow({ steps: live.steps }, live.want)}`; if (wide()) el.scrollTop = el.scrollHeight; else el.querySelector('li:last-child')?.scrollIntoView({ block: 'nearest' }); return; }
+  if (!log) return;
+  const open = Math.max(0, log.out.findIndex(t => !t.pass));
+  el.innerHTML = `<h3>封包紀錄（第 ${log.no} 次測試）</h3>` + log.out.map((t, i) => `<details ${i === open ? 'open' : ''}><summary><b class="${t.pass ? 'ok' : 'no'}">${t.pass ? '✓' : '✕'}</b><span>${t.n}</span></summary>${flow(t.r, t.want)}</details>`).join('');
+  el.scrollTop = 0;
+}
+const place = () => wide() ? document.querySelector('.stage').append($('lg')) : $('rs').after($('lg'));
+place(); matchMedia('(min-width:820px)').addEventListener('change', place);
+function cmds() {
+  const by = {};
+  for (const [k, d, , , f] of LEVELS[cur].ctl) if (f) { const x = f(st[k]); if (x.length) (by[d] ??= []).push(...x); }
+  $('cl').innerHTML = Object.entries(by).map(([d, x]) => `<h3>${d}</h3><pre>${x.join('\n')}</pre>`).join('');
+}
+function ctl() {
+  $('ct').innerHTML = LEVELS[cur].ctl.map(([k, d, n, o]) => `<fieldset><legend><b>${d}</b>${n}</legend><div class="seg" style="grid-template-columns:repeat(${o.length === 4 ? o[0][0].length > 2 ? 2 : 4 : o.length},minmax(0,1fr))">${o.map(([v, t], i) => `<label><input type="radio" id="c-${k}-${i}" name="${k}" value="${v}" ${st[k] === v ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>`).join('');
+}
+function result() {
+  const l = LEVELS[cur]; let h = '';
+  if (won()) h = `<div class="card win"><div class="star" aria-label="${got} 顆星">${stars(got)}</div><h3>${LEVELS.every((_, i) => best[i]) ? '八關全破，整個 LAB 都接通了' : '過關'}</h3><p>${l.learn}</p><p>${l.cmp}</p><p><a href="${BLOG + encodeURI(l.note[1])}" target="_blank" rel="noopener">看筆記：${l.note[0]}</a></p></div>`;
+  else if (res) { const f = res.filter(t => !t.pass), t = f[0]; h = `<div class="card fail"><h3>為什麼失敗</h3><p><b>${t.n}</b>：${t.r.ok ? '成功了，但這件事應該要擋下來。' : last(t).msg}</p>${whyBox(t)}${f.length > 1 ? `<p>另外還有 ${f.length - 1} 項不對，原因在「要達成的事」裡。</p>` : ''}</div>`; }
+  if (hint && !won()) h += `<div class="card tip"><h3>提示</h3><p>${l.hint}</p></div>`;
+  $('rs').innerHTML = h;
+}
+function label() {
+  $('go').textContent = busy ? '跳過動畫' : won() && cur < LAST ? '下一關' : res && !won() ? '再試一次' : '接通測試';
+  document.querySelectorAll('#ct input').forEach(e => e.disabled = busy);
+}
+const paint = () => { heads(); goals(); result(); label(); cmds(); };
+const toTop = q => wide() ? $('app').scrollIntoView({ block: 'start', behavior: q ? 'auto' : 'smooth' }) : $('sh').scrollTo({ top: 0, behavior: q ? 'auto' : 'smooth' });
+function load(i, d) {
+  run_++; busy = false; cur = i; st = d ? { ...start(LEVELS[i]), ...d.st } : start(LEVELS[i]); tries = d ? d.tries : 0; hint = d ? d.hint : false; got = d ? d.got || 1 : 0; res = d && d.done ? judge(LEVELS[i], st) : null;
+  $('ti').textContent = `${i + 1}. ${LEVELS[i].name}`; $('br').textContent = LEVELS[i].brief;
+  log = res ? { no: tries, out: res } : null;
+  ctl(); scene(); paint(); logbook(); toTop(true);
+  cap(i ? '線的顏色代表可以走的 VLAN。改好設定，再按接通測試。' : '線的顏色代表部門。改好設定，再按接通測試。');
+}
+const wait = async ms => { for (let t = 0; t < ms && !skip; t += 40) await new Promise(r => setTimeout(r, 40)); };
+async function go() {
+  if (busy) { skip = true; return; }
+  if (won() && cur < LAST) return load(cur + 1);
+  const id = ++run_, q = calm(); busy = true; skip = false; tries++; res = null; paint(); scene(); if (!wide()) $('sh').scrollTop = 0;
+  const out = judge(LEVELS[cur], st);
+  for (const t of out) {
+    mark(null); tag(undefined);
+    const seen = [];
+    for (const x of t.r.steps) { seen.push(x); logbook({ n: t.n, want: t.want, steps: seen }); move(x.at); tag(x.tag); cap(x.msg); await wait(q ? 300 : 680); if (id !== run_) return; }
+    mark(t.pass); cap(`${t.n}：${t.pass ? t.r.ok ? '通了' : '有擋下來' : t.r.ok ? '不該發生卻發生了' : '被擋下來'}`, t.pass);
+    await wait(t.pass ? 800 : 1200); if (id !== run_) return;
+    if (!t.pass) break;
+  }
+  res = out; busy = false; log = { no: tries, out }; logbook();
+  if (won()) { got = Math.max(1, (tries <= 2 ? 3 : tries <= 4 ? 2 : 1) - (hint ? 1 : 0)); best[cur] = Math.max(best[cur] || 0, got); save(); cap(`過關，測試 ${tries} 次${hint ? '，用了提示' : ''}`, true); }
+  paint(); toTop(q);
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) load(+b.dataset.i); });
+$('ct').addEventListener('change', e => { st[e.target.name] = e.target.value; res = null; const y = $('sh').scrollTop, h = $('rs').offsetHeight; scene(); goals(); result(); label(); cmds(); const d = h - $('rs').offsetHeight; if (wide()) { if (d) scrollBy(0, -d); } else $('sh').scrollTop = y - d; cap('設定改好了，按接通測試看看。'); });
+$('go').addEventListener('click', go);
+$('hi').addEventListener('click', () => { if (busy) return; hint = true; result(); toTop(calm()); });
+$('re').addEventListener('click', () => load(cur));
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ cur, st, tries, hint, got, done: !!res }));
+const boot = d => { const f = LEVELS.findIndex((_, i) => !best[i]); d && LEVELS[d.cur] ? load(d.cur, d) : load(f < 0 ? 0 : f); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+
+</script></body></html>
