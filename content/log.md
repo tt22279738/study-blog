@@ -5,6 +5,7 @@ date: 2026-12-14
 
 ## 2026-12-31
 
+- Linux Server：課程架構圖重畫成 SVG（電腦版和手機版各一張，點主機會打開對應的筆記），放在「課程架構與系統母機」和分類頁。
 - 資安網路技術：依 Tiffany 要求，刪掉「ACL」裡 13 張顯示不出來的圖片（同樣是 HackMD 的圖），文字沒有改。
 - Linux Server：依 9 份講義整理成 10 篇主題筆記（課程架構與系統母機、pfSense、DHCP、DNS 與 BIND、Nginx 與反向代理、fail2ban 與正規表示式、GoAccess、XigmaNAS 與 RAID、LibreNMS、Webmin 與 Clonezilla），Linux Server 分類頁列出全部，選單照上課順序排，首頁加上入口。架構圖自己重畫，講義截圖、密碼、講師資訊不放。講義裡打錯的指令和前後不一致的地方已修正。標籤：Linux、Linux/伺服器（新標籤），加上各主題的標籤。
 - 網路概論：依 Tiffany 要求，刪掉 4 篇文章裡 15 張顯示不出來的圖片（HackMD 已不開放讀取），文字沒有改。
