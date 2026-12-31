@@ -56,7 +56,6 @@ tags: [網路概論]
 
 #### Flags 分割控制
 
-![image](https://hackmd.io/_uploads/BJTzpWA6fg.png)
 
 - Bit 0 (Reserved)：保留位元，目前固定為 0
 - Bit 1 (DF - Don't Fragment)
@@ -181,7 +180,6 @@ Client 端無法取得 DHCP 時的臨時網段
 
 ## ICMP header
 
-![image](https://hackmd.io/_uploads/B1CfeCA6Gx.png)
 
 - Type (8 bits)：用來標示ICMP 訊息的主要分類。
     > 8 代表 Echo Request (Ping 請求)
@@ -216,7 +214,6 @@ Sequence Number用來匹配封包的==順序==，確保每一次的 Ping 請求�
 **需求：不可靠的網路，提供不可靠的傳輸**
 
 #### UDP 的表頭 ( User Datagram Protocol header )
-![image](https://hackmd.io/_uploads/SJ6UjC06Mg.png)
 - Source Port (16 bits)：代表發送端應用程式所使用的 Port 號碼。如果發送端不需要接收端回覆，這個欄位可以設定為全 0。
 - Destination Port (16 bits)：代表接收端應用程式正在監聽的 Port 號碼。這是將資料正確送達目標應用程式（例如 ==DNS 通常是 Port 53==）的關鍵。
 
@@ -247,7 +244,6 @@ Sequence Number用來匹配封包的==順序==，確保每一次的 Ping 請求�
 **需求：不可靠的網路，提供可靠的傳輸**
 
 #### TCP header
-![image](https://hackmd.io/_uploads/ByQpNyJRMg.png)
 
 
 | 欄位名稱 | 大小  | 說明 |
@@ -279,7 +275,6 @@ Sequence Number用來匹配封包的==順序==，確保每一次的 Ping 請求�
 **發送端一連串重傳還是等不到 ACK 封包→發送端發起 斷線 ( TCP.flags.==FIN===1 或 TCP.flags.==RST===1 )**
 
 ### 連線的起始：三次交握 ( Three-way Handshake )
-![image](https://hackmd.io/_uploads/B1AMZeyAzg.png)
 
 
 #### 第一次交握 (Initiator $\rightarrow$ Receiver)

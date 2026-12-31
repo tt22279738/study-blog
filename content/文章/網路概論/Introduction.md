@@ -316,23 +316,19 @@ tags: [網路概論]
 #### PAN ( 個人區域網路 )
 - 覆蓋或通訊範圍最小
 - 透過線路傳輸：網路線、USB線、IEEE1394
-![image](https://hackmd.io/_uploads/rkATjlaTzg.png)
 
 #### LAN ( 區域網路 ) 
 - 覆蓋或通訊範圍較小
 - 有線設備：交換器、集線器
 - 傳輸媒介：電纜、網路線、光纖
-![image](https://hackmd.io/_uploads/B1yH2la6zl.png)
 
 #### MAN ( 都會區域網路 )
 - 覆蓋或通訊範圍介於 LAN 與 WAN 之間
-![image](https://hackmd.io/_uploads/S1mc3gTazg.png)
 
 #### WAN ( 廣域網路 )
 - 覆蓋或通訊範圍最廣
 - 有線設備：路由器
 - 傳輸媒介：電纜、光纖
-- ![image](https://hackmd.io/_uploads/rJSkpgT6zl.png)
 ## 網路規模的範圍
 #### 內部網路 ( Intranet )
 - 又稱私有網路，亦有規劃為無法對外連線

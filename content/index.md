@@ -13,6 +13,7 @@ date: 2026-12-14
 - **10/12–16** VMware｜虛擬化概念、Workstation 網路、vSphere（ESXi、vCenter、iSCSI、vMotion）：[[文章/VMware/index|VMware]]
 - **11/2–6** Linux Base｜指令、權限、帳號、磁碟、開機、網路與服務：[[文章/Linux/Linux Base/index|Linux Base]]
 - **11/9–12** Shell Script｜變數、判斷與迴圈、函式、常用指令：[[文章/Linux/Shell Script/index|Shell Script]]、[[2026-12-19 Shell Script 作業 2-1|作業]]
+- Linux Server｜pfSense 防火牆、DHCP、DNS、Nginx 反向代理、fail2ban、GoAccess、XigmaNAS、LibreNMS、備份：[[文章/Linux/Linux Server/index|Linux Server]]
 - **12/7–11** 資安網路技術｜路由、OSPF、ACL、NAT：[[文章/資安網路技術/路由基礎|路由基礎]]、[[文章/資安網路技術/OSPF|OSPF]]、[[文章/資安網路技術/ACL|ACL]]、[[文章/資安網路技術/NAT|NAT]]
 - **12/14–18** DevOps｜架部落格、Git、branch 與 PR、CI/CD、Docker、compose、Prometheus 監控：[[2026-12-18 DevOps 課程總覽|課程總覽]]、[[文章/DevOps 學習/blog架設觀念/index|部落格與 Git]]、[[文章/DevOps 學習/docker/index|Docker]]、[[文章/DevOps 學習/監控與告警/index|監控與告警]]
 - **12/17 起** Amazon AWS｜新版專案帳號、Codespaces 與 Docker、S3、VPC 與安全群組、EC2、CloudWatch 監控、CloudTrail、CloudFormation、RDS：[[文章/AWS/index|AWS]]、[[文章/AWS/RDS/index|RDS]]

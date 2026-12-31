@@ -62,7 +62,6 @@ tags: [網路概論]
 ## 乙太網路的 訊框
 
 ### Ethernet II frame header
-![image](https://hackmd.io/_uploads/HyxeWETpGx.png)
 
 - Preamble (7 bytes)：用於與接收方識別與訊號同步（表示網路上有訊號準備開始）。這是一系列的 0 與 1 交錯訊號，內容為 10101010 重複 7 個 byte。
 - SFD (Start Frame Delimiter, 1 byte)：告知接收方資料從此開始。其訊號內容固定為 10101011
@@ -131,7 +130,6 @@ tags: [網路概論]
 **取得後暫存至該設備記憶體**
 
 #### ARP header ( 共 28 bytes )
-![image](https://hackmd.io/_uploads/BktDoRpTGl.png)
 
 
 - Hardware Type：實體層類型

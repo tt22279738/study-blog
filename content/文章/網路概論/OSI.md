@@ -23,7 +23,6 @@ tags: [網路概論]
 ## OSI 網路模型
 #### 一個理想化的抽象網路架構
 #### 開放、通用、標準化
-![image](https://hackmd.io/_uploads/r18WWb6Tze.png)
 
 ## Layer 7 應用層 ( Application Layer )
 #### 就是==應用程式==，一個互動方式
@@ -138,7 +137,6 @@ tags: [網路概論]
 - 碰撞容易、傳輸效率不好
 - 單一節點故障會造成全體網路失效
 
-![image](https://hackmd.io/_uploads/BJCAYzaTMg.png)
 
 #### 星狀拓樸 ( Star Topology )
 - 所有節點連接到一台中心節點上
@@ -146,7 +144,6 @@ tags: [網路概論]
 - 中心節點負擔大 → 故障，網路即失效
 - 經典範例：區域網路 ( LAN )
 
-![image](https://hackmd.io/_uploads/SkhLnM6aMg.png)
 
 
 #### 環狀拓樸 ( Ring Topology )
@@ -155,7 +152,6 @@ tags: [網路概論]
 - 封包會以固定方向傳輸到下一個主機，每個節點都可對封包偵錯、除錯，以 "位址" 決定是否接收封包
 - 單一節點故障，網路即失效
 
-![image](https://hackmd.io/_uploads/Hygr3zppfx.png)
 
 
 #### 網狀拓樸 ( Mesh Topology )
