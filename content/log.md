@@ -5,6 +5,7 @@ date: 2026-12-14
 
 ## 2026-12-31
 
+- 資安網路技術：依 Tiffany 要求，刪掉「ACL」裡 13 張顯示不出來的圖片（同樣是 HackMD 的圖），文字沒有改。
 - Linux Server：依 9 份講義整理成 10 篇主題筆記（課程架構與系統母機、pfSense、DHCP、DNS 與 BIND、Nginx 與反向代理、fail2ban 與正規表示式、GoAccess、XigmaNAS 與 RAID、LibreNMS、Webmin 與 Clonezilla），Linux Server 分類頁列出全部，選單照上課順序排，首頁加上入口。架構圖自己重畫，講義截圖、密碼、講師資訊不放。講義裡打錯的指令和前後不一致的地方已修正。標籤：Linux、Linux/伺服器（新標籤），加上各主題的標籤。
 - 網路概論：依 Tiffany 要求，刪掉 4 篇文章裡 15 張顯示不出來的圖片（HackMD 已不開放讀取），文字沒有改。
 - 「RDS」分類加上 [[2026-12-31 RDS 唯讀副本|RDS 唯讀副本]] 和 [[2026-12-31 RDS 清理資源|RDS 清理資源]]：6-1 之後 Tiffany 沒有實作的部分，依課程練習檔案的說明和 AWS 文件整理，文章開頭有註明沒有實作數據，標籤：AWS、雲端、資料庫、AWS/RDS。

@@ -50,8 +50,6 @@ ACL 除了過濾經過 router 的封包，也用在 VTY 存取控制、NAT、VPN
 
 # Standard ACL
 
-![{DE144CE9-DF9E-447E-BD15-F31D39C69819}](https://hackmd.io/_uploads/Hkx4C3PgQe.png)
-
 設定分兩步：
 
 1. 先定義封包比對條件：`access-list <編號> permit|deny <IP> <wildcard-mask>`
@@ -66,8 +64,6 @@ int e 0
   ip access-group 1 out
 ```
 
-![{F8F1640B-8475-475B-A30A-6E5FB0DB572E}](https://hackmd.io/_uploads/H1KXyaDxmg.png)
-
 ## 範例 2：拒絕特定主機，其他允許
 
 ```
@@ -77,8 +73,6 @@ access-list 2 permit all
 int e 0
   ip access-group 2 out
 ```
-
-![{65FDDBE4-3851-4CE3-A15F-5F534A3FD220}](https://hackmd.io/_uploads/rkC_1pDlQx.png)
 
 ## 範例 3：拒絕特定子網段，其他允許
 
@@ -90,16 +84,12 @@ int e 0
   ip access-group 3 out
 ```
 
-![{0A8AC234-85E7-4DBD-8EB7-B26F2C8DB0F7}](https://hackmd.io/_uploads/B133VpwgQx.png)
-
 改成以 in 方向套用：
 
 ```
 int e 1
   ip access-group 2 in
 ```
-
-![{F928081C-9C66-4DCE-8356-95C779F80BFE}](https://hackmd.io/_uploads/SJY7epDxme.png)
 
 ## Implicit Deny（隱含拒絕）
 
@@ -145,27 +135,15 @@ int e 0
   ip access-group 102 out
 ```
 
-![{238F3CE3-9F60-4DA1-A77D-06678BD4D7BD}](https://hackmd.io/_uploads/r1wE4pwxml.png)
-
-![{0D778D3B-A7BB-4E4F-BF53-F2DB1F248B11}](https://hackmd.io/_uploads/rk19rpwgXl.png)
-
-![{9630EB2A-956A-4312-8466-3DD0FBB244D7}](https://hackmd.io/_uploads/rJWnrTwl7g.png)
-
 # 檢視 ACL
 
 ```
 show access-lists
 ```
 
-![{7352E687-AB62-4A00-BD94-0EA6FB6BB01F}](https://hackmd.io/_uploads/r1Yjk0PlXe.png)
-
 **這裡的 1 是名稱（字串），不是數字。**
 
-![{464597B9-1481-4592-B4A9-E6204FFCD227}](https://hackmd.io/_uploads/SJ0VeRDxQe.png)
-
 輸出中可以看到每一行的封包命中數（hit count）：
-
-![{3F937DD9-CF26-4A2C-80F0-0E9DB15C5682}](https://hackmd.io/_uploads/HJawl0vlmg.png)
 
 也可以看端口套用了哪個 ACL：`show ip interface e0`（看 `Inbound／Outgoing access list`）。
 
@@ -201,8 +179,6 @@ ACL 行數越短越好。
 
 # Named IP ACL
 
-![{7B862CF8-82BA-4DFF-81B4-E29B83596394}](https://hackmd.io/_uploads/ByApVCwx7l.png)
-
 ```
 ip access-list standard|extended <name>
   deny|permit <條件>
@@ -210,7 +186,5 @@ ip access-list standard|extended <name>
 int e <端口>
   ip access-group <name> in|out
 ```
-
-![{5958B0EB-3397-400B-83D9-F6B806F98223}](https://hackmd.io/_uploads/S1z7BAwxXg.png)
 
 比對特定主機時，`<IP> 0.0.0.0` 可以寫成 `host <IP>`。
