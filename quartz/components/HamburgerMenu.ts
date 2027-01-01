@@ -1400,6 +1400,7 @@ const explorerShort = {
   "OSPF": [5, "OSPF"],
   "ACL": [6, "ACL"],
   "NAT": [7, "NAT"],
+  "2027-01-01 CCNA 題目練習 1": [1, "題目練習 1"],
   "Wireshark 與封包擷取": [1, "Wireshark 與擷取"],
   "封包過濾": [2, "封包過濾"],
   "Ping 與 ARP": [3, "Ping 與 ARP"],

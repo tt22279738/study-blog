@@ -1,0 +1,120 @@
+article {
+  --quiz-right: #1a7f4b;
+  --quiz-wrong: #b3372b;
+}
+:root[saved-theme="dark"] article {
+  --quiz-right: #6fd3a0;
+  --quiz-wrong: #ff9a8d;
+}
+.quiz-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--highlight);
+  strong {
+    flex: 1 1 12rem;
+  }
+}
+.quiz-bar button,
+.quiz-foot button {
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--gray);
+  border-radius: 8px;
+  background: var(--light);
+  color: var(--dark);
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+// 主題的清單樣式優先度很高，這裡要用 !important 才蓋得過
+:root article ul.quiz-options {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 1rem 0 0.5rem !important;
+  display: grid !important;
+  gap: 0.5rem !important;
+  > li {
+    margin: 0 !important;
+    padding: 0.65rem 0.9rem !important;
+    min-height: 44px !important;
+    border: 1px solid var(--lightgray) !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    &::before {
+      content: none !important;
+    }
+    .list-bullet {
+      display: none !important;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+    &.picked {
+      border-color: var(--secondary) !important;
+      background: var(--highlight) !important;
+    }
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+    &.right {
+      border-color: var(--quiz-right) !important;
+      background: color-mix(in srgb, var(--quiz-right) 14%, transparent) !important;
+    }
+    &.wrong {
+      border-color: var(--quiz-wrong) !important;
+      background: color-mix(in srgb, var(--quiz-wrong) 12%, transparent) !important;
+    }
+    &.right::after {
+      content: " ✓ 正確答案" !important;
+      color: var(--quiz-right);
+      font-weight: 700;
+    }
+    &.wrong::after {
+      content: " ✗ 你選的" !important;
+      color: var(--quiz-wrong);
+      font-weight: 700;
+    }
+  }
+}
+@media (hover: hover) {
+  :root article ul.quiz-options > li:not([aria-disabled="true"]):hover {
+    border-color: var(--secondary) !important;
+  }
+}
+.quiz-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  span {
+    font-weight: 700;
+  }
+  .right {
+    color: var(--quiz-right);
+  }
+  .wrong {
+    color: var(--quiz-wrong);
+  }
+  > div {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+}
+.quiz-hidden,
+.quiz-filtered {
+  display: none !important;
+}
